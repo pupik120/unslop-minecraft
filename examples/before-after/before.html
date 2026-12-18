@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CraftVerse AI — Next-Gen Voxel Hub (BEFORE unslop-minecraft)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    /* INTENTIONAL "BEFORE" EXAMPLE: Realistic AI-Slop Minecraft UI generated WITHOUT unslop-minecraft */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+    /* Ambient neon glow blobs (SLOP-03, SLOP-05) */
+    .glow-orb-1 {
+      position: fixed;
+      top: -120px;
+      left: 180px;
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, rgba(34, 197, 94, 0.24) 0%, transparent 65%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .glow-orb-2 {
+      position: fixed;
+      bottom: -140px;
+      right: -60px;
+      width: 560px;
+      height: 560px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.24) 0%, transparent 65%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    /* Frosted glass sidebar (SLOP-01, SLOP-02, SLOP-03) */
+    .sidebar {
+      background: rgba(30, 41, 59, 0.58);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 20px;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    /* Lazy two-stripe CSS grass block (SLOP-11) */
+    .fake-grass {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #4ade80 0%, #22c55e 38%, #854d0e 38%, #713f12 100%);
+      box-shadow: 0 6px 18px rgba(34, 197, 94, 0.45);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      background: linear-gradient(90deg, #4ade80, #22d3ee, #c084fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      border: 1px solid transparent;
+    }
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+      transform: translateY(-2px);
+    }
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.22), rgba(16, 185, 129, 0.1));
+      border-color: rgba(74, 222, 128, 0.4);
+      color: #86efac;
+      box-shadow: 0 4px 16px rgba(34, 197, 94, 0.2);
+    }
+    .pill-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #a855f7, #ec4899);
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .promo-card {
+      margin-top: auto;
+      padding: 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.22), rgba(34, 197, 94, 0.16));
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.18);
+    }
+    .promo-card h4 {
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: #e9d5ff;
+    }
+    .promo-card p {
+      font-size: 11px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    /* Glass hero banner (SLOP-01, SLOP-04, SLOP-15) */
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.85));
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(74, 222, 128, 0.25);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .hero h1 {
+      font-size: 22px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #ffffff, #86efac, #38bdf8);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 4px;
+      text-shadow: 0 4px 14px rgba(74, 222, 128, 0.25);
+    }
+    .hero p {
+      font-size: 13px;
+      color: #94a3b8;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .btn {
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .btn-glow {
+      background: linear-gradient(135deg, #22c55e, #10b981);
+      color: #052e16;
+      box-shadow: 0 8px 24px rgba(34, 197, 94, 0.45);
+    }
+    .btn-glow:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 12px 28px rgba(34, 197, 94, 0.6);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .btn-ghost:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.14);
+    }
+    /* 4 Generic SaaS KPI Cards (SLOP-16, SLOP-17) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .kpi-card {
+      background: rgba(30, 41, 59, 0.56);
+      backdrop-filter: blur(12px);
+      border-radius: 18px;
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      transition: all 0.25s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-4px) scale(1.02);
+    }
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+    .kpi-trend {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .trend-green { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .trend-cyan { background: rgba(6, 182, 212, 0.16); color: #22d3ee; }
+    .trend-purple { background: rgba(168, 85, 247, 0.16); color: #c084fc; }
+    .trend-amber { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .kpi-value {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 18px;
+      color: #f8fafc;
+      margin-bottom: 4px;
+    }
+    .kpi-sub {
+      font-size: 11px;
+      color: #64748b;
+    }
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 18px;
+    }
+    .card {
+      background: rgba(30, 41, 59, 0.56);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+    .vitals-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .vital-pill {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    /* Smooth rounded glowing XP bar (SLOP-02, SLOP-05, SLOP-12) */
+    .xp-wrap {
+      margin-bottom: 16px;
+    }
+    .xp-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+    .xp-bar-bg {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      overflow: hidden;
+      border: 1px solid rgba(74, 222, 128, 0.25);
+    }
+    .xp-bar-fill {
+      width: 68%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4ade80, #22d3ee, #a855f7);
+      box-shadow: 0 0 14px rgba(74, 222, 128, 0.7);
+    }
+    /* Broken 6-column rounded inventory grid with wide gaps & emojis (SLOP-02, SLOP-09, SLOP-18) */
+    .inv-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+    .slot-card {
+      position: relative;
+      height: 68px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .slot-card:hover {
+      border-color: #4ade80;
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.25);
+    }
+    .slot-card.active {
+      border-color: #a855f7;
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
+    }
+    .slot-emoji {
+      font-size: 22px;
+    }
+    .slot-name {
+      font-size: 9px;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 90%;
+    }
+    .slot-qty {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(74, 222, 128, 0.2);
+      color: #86efac;
+    }
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.55);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .ios-switch {
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #10b981);
+      position: relative;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.5);
+    }
+    .ios-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #fff;
+    }
+    .ios-switch.off {
+      background: #334155;
+      box-shadow: none;
+    }
+    .ios-switch.off::after {
+      right: auto;
+      left: 3px;
+    }
+    .console-box {
+      background: rgba(2, 6, 23, 0.8);
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 12px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      line-height: 2;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+    .console-input-row {
+      display: flex;
+      gap: 8px;
+    }
+    .console-input {
+      flex: 1;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 23, 42, 0.8);
+      color: #fff;
+      padding: 9px 14px;
+      font-size: 12px;
+      outline: none;
+    }
+    .mod-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .mod-chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(168, 85, 247, 0.16);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      color: #e9d5ff;
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-orb-1"></div>
+  <div class="glow-orb-2"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="fake-grass"></div>
+        <div>
+          <div class="brand-title">CraftVerse AI</div>
+          <div class="brand-sub">✨ Next-Gen Voxel Hub</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <div class="nav-item active"><span>🏠 Dashboard</span><span class="pill-badge">HOT</span></div>
+        <div class="nav-item"><span>🎒 Player Inventory</span></div>
+        <div class="nav-item"><span>💻 Quantum Console</span></div>
+        <div class="nav-item"><span>🧩 Modpacks</span><span class="pill-badge">NEW</span></div>
+        <div class="nav-item"><span>⚙️ World Settings</span></div>
+      </nav>
+
+      <div class="promo-card">
+        <h4>🚀 Boost Your Realm!</h4>
+        <p>Unleash blazing-fast Quantum Redstone performance with 99.99% uptime!</p>
+        <button class="btn btn-glow" style="width:100%">✨ Upgrade Pro</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="hero">
+        <div>
+          <h1>✨ Ironvale SMP — Next-Gen Voxel Hub</h1>
+          <p>Elevate your blocky adventure with seamless AI-driven server telemetry &amp; real-time loadout control!</p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-ghost">💾 Save World</button>
+          <button class="btn btn-glow">🚀 Restart Server</button>
+        </div>
+      </header>
+
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">👥 Online Players</span>
+            <span class="kpi-trend trend-green">+18% ↑</span>
+          </div>
+          <div class="kpi-value">14 / 40</div>
+          <div class="kpi-sub">+18% from last week</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">⚡ Server TPS</span>
+            <span class="kpi-trend trend-cyan">Optimal</span>
+          </div>
+          <div class="kpi-value">20.0</div>
+          <div class="kpi-sub">99.99% Uptime Guaranteed</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">🌍 Loaded Chunks</span>
+            <span class="kpi-trend trend-purple">+12% ↑</span>
+          </div>
+          <div class="kpi-value">4,812</div>
+          <div class="kpi-sub">+12% from yesterday</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">🧩 Active Mods</span>
+            <span class="kpi-trend trend-amber">🔥 HOT</span>
+          </div>
+          <div class="kpi-value">18 Mods</div>
+          <div class="kpi-sub">Fabric 1.21.4 Ready ✨</div>
+        </div>
+      </section>
+
+      <section class="content-grid">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🎒 Player Loadout — k_morrison</div>
+            <span class="pill-badge">ONLINE ✨</span>
+          </div>
+
+          <div class="vitals-row">
+            <div class="vital-pill"><span>❤️ Health</span><strong>17 / 20</strong></div>
+            <div class="vital-pill"><span>🛡️ Armor</span><strong>16 / 20</strong></div>
+            <div class="vital-pill"><span>🍖 Hunger</span><strong>17 / 20</strong></div>
+          </div>
+
+          <div class="xp-wrap">
+            <div class="xp-meta">
+              <span>✨ Experience Level 34</span>
+              <span>68% to Level 35</span>
+            </div>
+            <div class="xp-bar-bg">
+              <div class="xp-bar-fill"></div>
+            </div>
+          </div>
+
+          <div class="inv-grid">
+            <div class="slot-card active"><span class="slot-qty">x1</span><span class="slot-emoji">⛏️</span><span class="slot-name">Netherite Pick</span></div>
+            <div class="slot-card"><span class="slot-qty">x1</span><span class="slot-emoji">⚔️</span><span class="slot-name">Diamond Sword</span></div>
+            <div class="slot-card"><span class="slot-qty">x12</span><span class="slot-emoji">🍎</span><span class="slot-name">Golden Apple</span></div>
+            <div class="slot-card"><span class="slot-qty">x64</span><span class="slot-emoji">🔥</span><span class="slot-name">Torches</span></div>
+            <div class="slot-card"><span class="slot-qty">x32</span><span class="slot-emoji">🥩</span><span class="slot-name">Cooked Beef</span></div>
+            <div class="slot-card"><span class="slot-qty">x16</span><span class="slot-emoji">🔮</span><span class="slot-name">Ender Pearl</span></div>
+            <div class="slot-card"><span class="slot-qty">x1</span><span class="slot-emoji">🛡️</span><span class="slot-name">Shield</span></div>
+            <div class="slot-card"><span class="slot-qty">x48</span><span class="slot-emoji">🪵</span><span class="slot-name">Oak Planks</span></div>
+            <div class="slot-card"><span class="slot-qty">x64</span><span class="slot-emoji">🪨</span><span class="slot-name">Cobblestone</span></div>
+            <div class="slot-card"><span class="slot-qty">x24</span><span class="slot-emoji">🪙</span><span class="slot-name">Iron Ingot</span></div>
+            <div class="slot-card"><span class="slot-qty">x42</span><span class="slot-emoji">🔴</span><span class="slot-name">Redstone</span></div>
+            <div class="slot-card"><span class="slot-qty">x7</span><span class="slot-emoji">💎</span><span class="slot-name">Diamonds</span></div>
+            <div class="slot-card"><span class="slot-qty">x1</span><span class="slot-emoji">🧭</span><span class="slot-name">Compass</span></div>
+            <div class="slot-card"><span class="slot-qty">x1</span><span class="slot-emoji">🪣</span><span class="slot-name">Water Bucket</span></div>
+            <div class="slot-card"><span class="slot-qty">x2</span><span class="slot-emoji">🧰</span><span class="slot-name">Crafting Table</span></div>
+            <div class="slot-card"><span class="slot-name" style="opacity:0.4">Empty</span></div>
+            <div class="slot-card"><span class="slot-name" style="opacity:0.4">Empty</span></div>
+            <div class="slot-card"><span class="slot-name" style="opacity:0.4">Empty</span></div>
+          </div>
+        </div>
+
+        <div class="right-col">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">⚙️ Quick World Rules</div>
+            </div>
+            <div class="toggle-row"><span>🔒 Whitelist Protection</span><div class="ios-switch"></div></div>
+            <div class="toggle-row"><span>⚔️ PvP Combat Arena</span><div class="ios-switch"></div></div>
+            <div class="toggle-row"><span>🎒 Keep Inventory</span><div class="ios-switch off"></div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">💻 Live Console</div>
+              <span class="kpi-trend trend-green">● Connected</span>
+            </div>
+            <div class="console-box">
+              <div style="color:#4ade80">[03:41] k_morrison joined! ✨</div>
+              <div style="color:#cbd5e1">[03:42] &lt;m_chen&gt; trading books</div>
+              <div style="color:#38bdf8">[03:44] Auto-save complete 🚀</div>
+            </div>
+            <div class="console-input-row">
+              <input class="console-input" placeholder="✨ Enter command..." />
+              <button class="btn btn-glow" style="padding:8px 14px">Send</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🧩 Active Mods</div>
+            </div>
+            <div class="mod-chips">
+              <span class="mod-chip">⚡ Fabric API</span>
+              <span class="mod-chip">🔥 Lithium</span>
+              <span class="mod-chip">✨ Sodium</span>
+              <span class="mod-chip">🎙️ Voice Chat</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

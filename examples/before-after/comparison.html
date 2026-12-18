@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>unslop-minecraft — Before vs. After Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Noto+Sans:wght@500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --px: 2px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0; }
+    body {
+      background: #171718;
+      color: #FFFFFF;
+      font-family: 'Noto Sans', sans-serif;
+      padding: 24px;
+      width: 1680px;
+    }
+    .banner {
+      background: #262627;
+      border: 4px solid #111112;
+      box-shadow:
+        inset 0 2px 0 #48494A,
+        inset 0 -2px 0 #1E1E1F;
+      padding: 20px 24px 24px;
+    }
+    .header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 2px solid #1E1E1F;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    .title {
+      font-family: 'Silkscreen', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: #FFFFFF;
+      text-shadow: 2px 2px 0 #111112;
+      letter-spacing: 0.02em;
+    }
+    .title span {
+      color: #6CC349;
+      text-shadow: 2px 2px 0 #1D4D13;
+    }
+    .subtitle {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      color: #B1B2B5;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+    .frame {
+      background: #313233;
+      border: 2px solid #141415;
+      box-shadow: inset 0 2px 0 #48494A;
+      display: flex;
+      flex-direction: column;
+    }
+    .frame-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 2px solid #141415;
+    }
+    .frame-head.before {
+      background: #5C1D1D;
+      box-shadow: inset 0 2px 0 #8F3434;
+    }
+    .frame-head.after {
+      background: #2B5E1C;
+      box-shadow: inset 0 2px 0 #52A535;
+    }
+    .frame-label {
+      font-family: 'Silkscreen', monospace;
+      font-size: 16px;
+      font-weight: 700;
+      text-shadow: 2px 2px 0 #141415;
+    }
+    .score-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 10px;
+      background: #171718;
+      border: 2px solid #111112;
+    }
+    .score-bad { color: #FF5555; }
+    .score-good { color: #55FF55; }
+    .shot-wrap {
+      padding: 10px;
+      background: #171718;
+    }
+    .shot-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 2px solid #1E1E1F;
+    }
+    .notes {
+      padding: 10px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #D0D1D4;
+      background: #262627;
+      border-top: 2px solid #141415;
+      line-height: 1.5;
+    }
+    .notes strong.bad { color: #FF6B6B; }
+    .notes strong.good { color: #6CC349; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <div class="header">
+      <div class="title"><span>UNSLOP</span>-MINECRAFT</div>
+      <div class="subtitle">Same prompt · Same features · 24 banned LLM flaws eliminated</div>
+    </div>
+    <div class="grid">
+      <div class="frame">
+        <div class="frame-head before">
+          <div class="frame-label">BEFORE — Default LLM Output</div>
+          <div class="score-tag score-bad">AUDIT: 0/100 · 141 ERRORS</div>
+        </div>
+        <div class="shot-wrap">
+          <img src="../../assets/before.png" alt="Before unslop-minecraft" />
+        </div>
+        <div class="notes">
+          <strong class="bad">SLOP DETECTED:</strong> Glass blur · Rounded pills · Neon glow orbs · Tailwind slate · Press Start 2P · Emoji icons · 6-col spaced grid · Fake "+18%" KPIs · Hype copy
+        </div>
+      </div>
+
+      <div class="frame">
+        <div class="frame-head after">
+          <div class="frame-label">AFTER — With unslop-minecraft Skill</div>
+          <div class="score-tag score-good">AUDIT: 100/100 · 0 ERRORS</div>
+        </div>
+        <div class="shot-wrap">
+          <img src="../../assets/after.png" alt="After unslop-minecraft" />
+        </div>
+        <div class="notes">
+          <strong class="good">CRAFT VERIFIED:</strong> Unified 2px grid · Ore UI + Classic #C6C6C6 · Top-left bevels · 9×3+9 flush slots · 16×16 crispEdges SVGs · 9×9 hearts &amp; XP bar · Vanilla tooltips
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

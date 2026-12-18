@@ -1,0 +1,2463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ironvale SMP — Server &amp; Inventory Console (AFTER unslop-minecraft)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans:wght@500;600;700&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       UNSLOP-MINECRAFT REFERENCE INTERFACE
+       Mode: Modern Mojang Ore UI Shell + Classic Java #C6C6C6 Container
+       Master Pixel Unit: --px: 2px (strictly enforced — ZERO mixels)
+       ========================================================================= */
+    :root {
+      --px: 2px;
+
+      /* Canonical derived pixel sizes */
+      --slot-size: calc(var(--px) * 18);   /* 36px */
+      --item-size: calc(var(--px) * 16);   /* 32px */
+      --vital-size: calc(var(--px) * 9);   /* 18px */
+      --hotbar-gap: calc(var(--px) * 4);   /* 8px  */
+
+      /* Mode 2: Mojang Ore UI Surfaces */
+      --ore-void: #171718;
+      --ore-border: #1E1E1F;
+      --ore-topbar: #262627;
+      --ore-panel: #313233;
+      --ore-panel-alt: #3B3C3E;
+      --ore-panel-light: #48494A;
+      --ore-panel-hi: #5A5B5E;
+      --ore-text: #FFFFFF;
+      --ore-text-muted: #B1B2B5;
+      --ore-text-dim: #828489;
+
+      /* Primary & Semantic Mojang Accents */
+      --mc-green: #3C8527;
+      --mc-green-hover: #479B2F;
+      --mc-green-hi: #6CC349;
+      --mc-green-mid: #52A535;
+      --mc-green-lo: #2A641C;
+      --mc-green-lip: #1D4D13;
+
+      --mc-iron: #D0D1D4;
+      --mc-iron-hover: #E4E5E7;
+      --mc-iron-hi: #FFFFFF;
+      --mc-iron-lip: #58585A;
+
+      --mc-red: #C33636;
+      --mc-red-hover: #D84343;
+      --mc-red-hi: #EC6A6A;
+      --mc-red-lo: #8E2323;
+      --mc-red-lip: #6E1B1B;
+
+      /* Mode 1: Classic Java GUI Tokens */
+      --mc-frame: #000000;
+      --mc-panel: #C6C6C6;
+      --mc-panel-hi: #FFFFFF;
+      --mc-panel-lo: #555555;
+      --mc-panel-title: #404040;
+      --mc-slot: #8B8B8B;
+      --mc-slot-lo: #373737;
+      --mc-slot-hi: #FFFFFF;
+
+      /* Vanilla Formatting Colors */
+      --mc-aqua: #55FFFF;
+      --mc-aqua-sh: #153F3F;
+      --mc-lime: #55FF55;
+      --mc-lime-sh: #153F15;
+      --mc-yellow: #FFFF55;
+      --mc-yellow-sh: #3F3F15;
+      --mc-gold: #FFAA00;
+      --mc-gold-sh: #3F2A00;
+      --mc-gray: #AAAAAA;
+      --mc-gray-sh: #2A2A2A;
+      --mc-dgray: #555555;
+      --mc-dgray-sh: #151515;
+      --mc-red-txt: #FF5555;
+      --mc-red-sh: #3F1515;
+      --mc-xp: #80FF20;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+    }
+
+    body {
+      background-color: var(--ore-void);
+      /* Subtle darkened deepslate pixel-grid texture (<= 20% luminance, SLOP-08 compliant) */
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%231A1A1C'/%3E%3Crect x='0' y='0' width='4' height='2' fill='%231E1E20'/%3E%3Crect x='6' y='2' width='5' height='2' fill='%23161618'/%3E%3Crect x='12' y='4' width='4' height='2' fill='%231E1E20'/%3E%3Crect x='2' y='6' width='6' height='2' fill='%23151517'/%3E%3Crect x='9' y='8' width='5' height='2' fill='%231D1D1F'/%3E%3Crect x='0' y='10' width='5' height='2' fill='%231E1E20'/%3E%3Crect x='7' y='12' width='6' height='2' fill='%23161618'/%3E%3Crect x='13' y='14' width='3' height='2' fill='%231E1E20'/%3E%3C/svg%3E");
+      background-size: calc(var(--px) * 16) calc(var(--px) * 16);
+      image-rendering: pixelated;
+      color: var(--ore-text);
+      font-family: 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13px;
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    .px-font {
+      font-family: 'Silkscreen', monospace;
+      letter-spacing: 0.01em;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', Consolas, monospace;
+    }
+
+    .px-sprite {
+      display: block;
+      image-rendering: pixelated;
+      flex-shrink: 0;
+    }
+
+    .px-16 { width: var(--item-size); height: var(--item-size); }
+    .px-12 { width: calc(var(--px) * 12); height: calc(var(--px) * 12); }
+    .px-9  { width: var(--vital-size); height: var(--vital-size); }
+    .px-ping { width: calc(var(--px) * 10); height: calc(var(--px) * 8); }
+
+    /* =========================================================================
+       TOP ORE UI NAVIGATION BAR
+       ========================================================================= */
+    .topbar {
+      background: var(--ore-topbar);
+      border-bottom: var(--px) solid var(--ore-border);
+      box-shadow: inset 0 calc(var(--px) * -1) 0 #353638;
+    }
+
+    .topbar-inner {
+      max-width: 1368px;
+      margin: 0 auto;
+      padding: 0 16px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .server-id {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .server-icon-frame {
+      padding: var(--px);
+      background: #1E1E1F;
+      box-shadow:
+        inset var(--px) var(--px) 0 #111112,
+        inset calc(var(--px) * -1) calc(var(--px) * -1) 0 #48494A;
+    }
+
+    .server-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: #FFFFFF;
+      text-shadow: var(--px) var(--px) 0 #141415;
+      line-height: 1.15;
+    }
+
+    .server-meta {
+      font-size: 11px;
+      color: var(--ore-text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .ore-tabs {
+      display: flex;
+      align-items: stretch;
+      height: 100%;
+      gap: var(--px);
+    }
+
+    .ore-tab {
+      background: transparent;
+      border: none;
+      border-bottom: calc(var(--px) * 2) solid transparent;
+      color: var(--ore-text-muted);
+      font-family: 'Silkscreen', monospace;
+      font-size: 13px;
+      font-weight: 400;
+      padding: 0 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-shadow: var(--px) var(--px) 0 #141415;
+    }
+
+    .ore-tab:hover {
+      background: var(--ore-panel);
+      color: #FFFFFF;
+    }
+
+    .ore-tab.active {
+      background: var(--ore-panel);
+      color: #FFFFFF;
+      border-bottom-color: var(--mc-green-hi);
+      box-shadow: inset 0 var(--px) 0 #48494A;
+    }
+
+    .ore-tab:focus-visible,
+    .ore-btn:focus-visible,
+    .ore-toggle:focus-visible,
+    .mc-slot:focus-visible,
+    .stone-chip:focus-visible {
+      outline: var(--px) solid #FFFFFF;
+      outline-offset: var(--px);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-well {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      background: var(--ore-void);
+      border: var(--px) solid var(--ore-border);
+      box-shadow:
+        inset var(--px) var(--px) 0 #0F0F10,
+        inset calc(var(--px) * -1) calc(var(--px) * -1) 0 #3B3C3E;
+    }
+
+    .status-online {
+      font-family: 'Silkscreen', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--mc-lime);
+      text-shadow: var(--px) var(--px) 0 var(--mc-lime-sh);
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       TACTILE 3D EXTRUDED ORE UI BUTTONS (Push-Down Physics)
+       ========================================================================= */
+    .ore-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 14px 12px;
+      border: var(--px) solid var(--ore-border);
+      font-family: 'Silkscreen', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .ore-btn:active {
+      padding-top: 12px;
+      padding-bottom: 8px;
+    }
+
+    .ore-btn-primary {
+      background: var(--mc-green);
+      color: #FFFFFF;
+      text-shadow: var(--px) var(--px) 0 #15300D;
+      box-shadow:
+        inset 0 var(--px) 0 var(--mc-green-hi),
+        inset var(--px) 0 0 var(--mc-green-mid),
+        inset calc(var(--px) * -1) 0 0 var(--mc-green-lo),
+        inset 0 calc(var(--px) * -2) 0 var(--mc-green-lip);
+    }
+
+    .ore-btn-primary:hover {
+      background: var(--mc-green-hover);
+      outline: var(--px) solid #FFFFFF;
+      outline-offset: 0;
+    }
+
+    .ore-btn-primary:active {
+      background: var(--mc-green-lo);
+      box-shadow:
+        inset 0 var(--px) 0 var(--mc-green-lip),
+        inset var(--px) 0 0 var(--mc-green-lip),
+        inset calc(var(--px) * -1) 0 0 var(--mc-green-mid),
+        inset 0 calc(var(--px) * -1) 0 var(--mc-green-hi);
+    }
+
+    .ore-btn-iron {
+      background: var(--mc-iron);
+      color: #1E1E1F;
+      text-shadow: none;
+      box-shadow:
+        inset 0 var(--px) 0 var(--mc-iron-hi),
+        inset var(--px) 0 0 #E4E5E7,
+        inset calc(var(--px) * -1) 0 0 #9FA1A6,
+        inset 0 calc(var(--px) * -2) 0 var(--mc-iron-lip);
+    }
+
+    .ore-btn-iron:hover {
+      background: var(--mc-iron-hover);
+      outline: var(--px) solid #FFFFFF;
+      outline-offset: 0;
+    }
+
+    .ore-btn-iron:active {
+      background: #B8B9BD;
+      box-shadow:
+        inset 0 var(--px) 0 var(--mc-iron-lip),
+        inset var(--px) 0 0 #8E9094,
+        inset calc(var(--px) * -1) 0 0 #FFFFFF,
+        inset 0 calc(var(--px) * -1) 0 #FFFFFF;
+    }
+
+    .ore-btn-danger {
+      background: var(--mc-red);
+      color: #FFFFFF;
+      text-shadow: var(--px) var(--px) 0 #3B0E0E;
+      box-shadow:
+        inset 0 var(--px) 0 var(--mc-red-hi),
+        inset var(--px) 0 0 #D84343,
+        inset calc(var(--px) * -1) 0 0 var(--mc-red-lo),
+        inset 0 calc(var(--px) * -2) 0 var(--mc-red-lip);
+    }
+
+    .ore-btn-danger:hover {
+      background: var(--mc-red-hover);
+      outline: var(--px) solid #FFFFFF;
+      outline-offset: 0;
+    }
+
+    .ore-btn-danger:active {
+      background: var(--mc-red-lo);
+      box-shadow:
+        inset 0 var(--px) 0 var(--mc-red-lip),
+        inset var(--px) 0 0 var(--mc-red-lip),
+        inset calc(var(--px) * -1) 0 0 var(--mc-red-hover),
+        inset 0 calc(var(--px) * -1) 0 var(--mc-red-hi);
+    }
+
+    /* =========================================================================
+       WORKSPACE CONTAINER & TELEMETRY RIBBON
+       ========================================================================= */
+    .workspace {
+      max-width: 1368px;
+      margin: 0 auto;
+      padding: 14px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .telemetry-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--ore-panel);
+      border: var(--px) solid var(--ore-border);
+      box-shadow:
+        inset 0 var(--px) 0 var(--ore-panel-light),
+        inset 0 calc(var(--px) * -1) 0 #242526;
+    }
+
+    .tele-cell {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-right: var(--px) solid var(--ore-border);
+    }
+
+    .tele-cell:last-child {
+      border-right: none;
+    }
+
+    .tele-icon-well {
+      width: 36px;
+      height: 36px;
+      background: var(--ore-topbar);
+      border: var(--px) solid var(--ore-border);
+      box-shadow:
+        inset var(--px) var(--px) 0 #171718,
+        inset calc(var(--px) * -1) calc(var(--px) * -1) 0 #48494A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tele-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ore-text-muted);
+    }
+
+    .tele-value {
+      font-family: 'Silkscreen', monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: #FFFFFF;
+      text-shadow: var(--px) var(--px) 0 #141415;
+      line-height: 1.2;
+      margin: 2px 0;
+    }
+
+    .tele-sub {
+      font-size: 11px;
+      color: var(--ore-text-dim);
+    }
+
+    /* =========================================================================
+       MAIN SPLIT PANE (Left: Player & Classic Inventory | Right: Controls & Console)
+       ========================================================================= */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 516px 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .ore-panel {
+      background: var(--ore-panel);
+      border: var(--px) solid var(--ore-border);
+      box-shadow:
+        inset 0 var(--px) 0 var(--ore-panel-light),
+        inset 0 calc(var(--px) * -1) 0 #242526;
+    }
+
+    .panel-head {
+      background: var(--ore-topbar);
+      border-bottom: var(--px) solid var(--ore-border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFFFFF;
+      text-shadow: var(--px) var(--px) 0 #141415;
+    }
+
+    .panel-body {
+      padding: 14px;
+    }
+
+    /* Player Switcher Strip */
+    .player-switcher {
+      display: flex;
+      gap: 6px;
+    }
+
+    .player-tab {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      background: var(--ore-panel);
+      border: var(--px) solid var(--ore-border);
+      color: var(--ore-text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .player-tab.active {
+      background: var(--ore-panel-light);
+      color: #FFFFFF;
+      box-shadow: inset 0 var(--px) 0 #6C6E72;
+    }
+
+    /* =========================================================================
+       VANILLA HUD VITALS WELL (Hearts, Armor, Hunger, 182x5 XP Bar)
+       ========================================================================= */
+    .hud-well {
+      background: var(--ore-void);
+      border: var(--px) solid var(--ore-border);
+      box-shadow:
+        inset var(--px) var(--px) 0 #0D0D0E,
+        inset calc(var(--px) * -1) calc(var(--px) * -1) 0 #48494A;
+      padding: 12px 14px 10px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vitals-grid {
+      width: 416px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .vital-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .vital-strip {
+      display: flex;
+      gap: 0;
+    }
+
+    .vital-caption {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--ore-text-dim);
+      margin-bottom: 2px;
+    }
+
+    /* Canonical 182x5 (scaled 2x -> 364x10) Segmented Pixel XP Bar */
+    .xp-stage {
+      position: relative;
+      width: 416px;
+      padding-top: 16px;
+    }
+
+    .xp-level-num {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Silkscreen', monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--mc-xp);
+      line-height: 1;
+      /* Canonical 4-way 1px-scaled black pixel outline on XP level */
+      text-shadow:
+        calc(var(--px) * -1) 0 0 #000000,
+        var(--px) 0 0 #000000,
+        0 calc(var(--px) * -1) 0 #000000,
+        0 var(--px) 0 #000000;
+      z-index: 2;
+    }
+
+    .xp-track {
+      position: relative;
+      width: 100%;
+      height: calc(var(--px) * 5); /* 10px */
+      background: #23301D;
+      border: var(--px) solid #000000;
+      box-shadow: inset 0 calc(var(--px) * -1) 0 #182214;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      width: 68%;
+      background: var(--mc-xp);
+      box-shadow:
+        inset 0 var(--px) 0 #B6FF73,
+        inset 0 calc(var(--px) * -1) 0 #44A810;
+    }
+
+    .xp-segments {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(18, 1fr);
+      pointer-events: none;
+    }
+
+    .xp-seg {
+      border-right: var(--px) solid rgba(0, 0, 0, 0.35);
+    }
+
+    .xp-seg:last-child {
+      border-right: none;
+    }
+
+    /* =========================================================================
+       MODE 1: CLASSIC JAVA #C6C6C6 BEVELED INVENTORY CONTAINER
+       ========================================================================= */
+    .classic-stage {
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+      background: #1B1B1D;
+      border: var(--px) solid var(--ore-border);
+      box-shadow: inset var(--px) var(--px) 0 #111112;
+      margin-bottom: 12px;
+    }
+
+    .mc-container-outer {
+      background: var(--mc-frame);
+      padding: var(--px);
+      /* True stepped 1-pixel notched corner */
+      clip-path: polygon(
+        var(--px) 0, calc(100% - var(--px)) 0,
+        calc(100% - var(--px)) var(--px), 100% var(--px),
+        100% calc(100% - var(--px)), calc(100% - var(--px)) calc(100% - var(--px)),
+        calc(100% - var(--px)) 100%, var(--px) 100%,
+        var(--px) calc(100% - var(--px)), 0 calc(100% - var(--px)),
+        0 var(--px), var(--px) var(--px)
+      );
+    }
+
+    .mc-container {
+      background: var(--mc-panel);
+      padding: 12px 14px 14px;
+      box-shadow:
+        inset calc(var(--px) * 2) calc(var(--px) * 2) 0 var(--mc-panel-hi),
+        inset calc(var(--px) * -2) calc(var(--px) * -2) 0 var(--mc-panel-lo);
+    }
+
+    .mc-container-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      padding: 0 2px;
+    }
+
+    .mc-container-title {
+      font-family: 'VT323', monospace;
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1;
+      color: var(--mc-panel-title);
+      text-shadow: none; /* Vanilla rule: NO drop shadow on #404040 container text */
+    }
+
+    .mc-container-coords {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #555555;
+      text-shadow: none;
+    }
+
+    .mc-inv-layout {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .mc-armor-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .mc-grids {
+      display: flex;
+      flex-direction: column;
+      gap: var(--hotbar-gap); /* Exact 4 * --px = 8px gap above hotbar */
+    }
+
+    /* Exact 9-column flush vanilla inventory grid */
+    .mc-slot-grid {
+      display: grid;
+      grid-template-columns: repeat(9, var(--slot-size));
+      gap: 0;
+    }
+
+    /* Recessed 18x18 native-pixel slot: DARK Top/Left (#373737), LIGHT Bottom/Right (#FFFFFF) */
+    .mc-slot {
+      position: relative;
+      width: var(--slot-size);
+      height: var(--slot-size);
+      background: var(--mc-slot);
+      border: none;
+      padding: var(--px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow:
+        inset var(--px) var(--px) 0 var(--mc-slot-lo),
+        inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--mc-slot-hi);
+    }
+
+    .mc-slot:hover::after {
+      content: "";
+      position: absolute;
+      inset: var(--px);
+      background: rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+    }
+
+    .mc-slot.selected {
+      z-index: 3;
+      outline: var(--px) solid #FFFFFF;
+      outline-offset: calc(var(--px) * -1);
+      box-shadow:
+        inset var(--px) var(--px) 0 var(--mc-slot-lo),
+        inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--mc-slot-hi),
+        0 0 0 var(--px) #1E1E1F;
+    }
+
+    .mc-stack {
+      position: absolute;
+      right: 2px;
+      bottom: 2px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      color: #FFFFFF;
+      text-shadow: var(--px) var(--px) 0 #3F3F3F;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Canonical 13x2 native-pixel durability bar */
+    .mc-durability {
+      position: absolute;
+      left: calc(var(--px) * 2);
+      bottom: calc(var(--px) * 2);
+      width: calc(var(--px) * 13); /* 26px */
+      height: calc(var(--px) * 2); /* 4px  */
+      background: #000000;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .mc-durability-fill {
+      height: var(--px); /* top 1*--px colored pixel strip */
+    }
+
+    /* Subtle stepped pixel enchantment glint overlay (zero blur!) */
+    .mc-enchant-tag {
+      position: absolute;
+      inset: var(--px);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='2' height='1' fill='%23C77DFF' fill-opacity='0.24'/%3E%3Crect x='1' y='1' width='2' height='1' fill='%23C77DFF' fill-opacity='0.24'/%3E%3Crect x='2' y='2' width='2' height='1' fill='%23C77DFF' fill-opacity='0.24'/%3E%3Crect x='3' y='3' width='2' height='1' fill='%23C77DFF' fill-opacity='0.24'/%3E%3Crect x='4' y='4' width='2' height='1' fill='%23C77DFF' fill-opacity='0.24'/%3E%3Crect x='5' y='5' width='2' height='1' fill='%23C77DFF' fill-opacity='0.24'/%3E%3Crect x='6' y='6' width='2' height='1' fill='%23C77DFF' fill-opacity='0.24'/%3E%3Crect x='7' y='7' width='1' height='1' fill='%23C77DFF' fill-opacity='0.24'/%3E%3C/svg%3E");
+      background-size: calc(var(--px) * 8) calc(var(--px) * 8);
+      image-rendering: pixelated;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* =========================================================================
+       CANONICAL VANILLA ITEM TOOLTIP (#100010 + Purple 1px Inner Border)
+       ========================================================================= */
+    .mc-tooltip-box {
+      position: relative;
+      background: rgba(16, 0, 16, 0.94);
+      padding: var(--px);
+      clip-path: polygon(
+        var(--px) 0, calc(100% - var(--px)) 0,
+        calc(100% - var(--px)) var(--px), 100% var(--px),
+        100% calc(100% - var(--px)), calc(100% - var(--px)) calc(100% - var(--px)),
+        calc(100% - var(--px)) 100%, var(--px) 100%,
+        var(--px) calc(100% - var(--px)), 0 calc(100% - var(--px)),
+        0 var(--px), var(--px) var(--px)
+      );
+    }
+
+    .mc-tooltip-frame {
+      /* mc-allow: tooltip-border (Official vanilla 1px inner purple gradient frame) */
+      border: var(--px) solid transparent;
+      border-image: linear-gradient(180deg, rgba(80, 0, 255, 0.56), rgba(40, 0, 127, 0.56)) 1;
+      padding: 8px 10px;
+      font-family: 'VT323', monospace;
+      line-height: 1.18;
+    }
+
+    .tt-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .tt-title {
+      font-family: 'Silkscreen', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .tt-common { color: #FFFFFF; text-shadow: var(--px) var(--px) 0 #3F3F3F; }
+    .tt-uncommon { color: var(--mc-yellow); text-shadow: var(--px) var(--px) 0 var(--mc-yellow-sh); }
+    .tt-rare { color: var(--mc-aqua); text-shadow: var(--px) var(--px) 0 var(--mc-aqua-sh); }
+    .tt-epic { color: #FF55FF; text-shadow: var(--px) var(--px) 0 #3F153F; }
+
+    .tt-ench {
+      font-size: 18px;
+      color: var(--mc-gray);
+      text-shadow: var(--px) var(--px) 0 var(--mc-gray-sh);
+    }
+
+    .tt-attr-head {
+      margin-top: 4px;
+      font-size: 17px;
+      color: var(--mc-gray);
+      text-shadow: var(--px) var(--px) 0 var(--mc-gray-sh);
+    }
+
+    .tt-attr {
+      font-size: 18px;
+      color: #00AA00;
+      text-shadow: var(--px) var(--px) 0 #002A00;
+    }
+
+    .tt-meta {
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+    }
+
+    .tt-dur {
+      color: #FFFFFF;
+      text-shadow: var(--px) var(--px) 0 #3F3F3F;
+    }
+
+    .tt-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #6B6B6B;
+      text-shadow: none;
+    }
+
+    /* Floating hover tooltip */
+    #floating-tooltip {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+      display: none;
+      min-width: 230px;
+      max-width: 300px;
+    }
+
+    /* =========================================================================
+       RIGHT COLUMN: WORLD CONTROLS, MODS & LIVE VANILLA CONSOLE
+       ========================================================================= */
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      height: 100%;
+    }
+
+    #panel-console {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #panel-console .panel-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .right-top-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    /* Authentic Ore UI Chunky Pixel Toggle Switches (I / O) */
+    .rule-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: var(--ore-topbar);
+      border: var(--px) solid var(--ore-border);
+      margin-bottom: 8px;
+    }
+
+    .rule-name {
+      font-weight: 700;
+      color: #FFFFFF;
+      font-size: 13px;
+    }
+
+    .rule-desc {
+      font-size: 11px;
+      color: var(--ore-text-dim);
+    }
+
+    .ore-toggle {
+      position: relative;
+      width: 56px;
+      height: 28px;
+      background: #48494A;
+      border: var(--px) solid #1E1E1F;
+      box-shadow: inset var(--px) var(--px) 0 #2B2C2E;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 7px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #B1B2B5;
+      flex-shrink: 0;
+    }
+
+    .ore-toggle.on {
+      background: var(--mc-green);
+      box-shadow: inset var(--px) var(--px) 0 var(--mc-green-lip);
+      color: #FFFFFF;
+    }
+
+    .ore-toggle-knob {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 24px;
+      height: 24px;
+      background: #D0D1D4;
+      border-right: var(--px) solid #1E1E1F;
+      box-shadow:
+        inset 0 var(--px) 0 #FFFFFF,
+        inset 0 calc(var(--px) * -2) 0 #58585A;
+    }
+
+    .ore-toggle.on .ore-toggle-knob {
+      left: auto;
+      right: 0;
+      border-right: none;
+      border-left: var(--px) solid #1E1E1F;
+    }
+
+    .quick-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Resource-Pack Style Mod List */
+    .mod-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mod-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      background: var(--ore-topbar);
+      border: var(--px) solid var(--ore-border);
+      box-shadow: inset 0 var(--px) 0 #353638;
+    }
+
+    .mod-row:hover {
+      background: var(--ore-panel-alt);
+    }
+
+    .mod-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .mod-name {
+      font-family: 'Noto Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFFFFF;
+      text-shadow: var(--px) var(--px) 0 #141415;
+    }
+
+    .mod-desc {
+      font-size: 11px;
+      color: var(--ore-text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mod-ver {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--mc-aqua);
+      text-shadow: var(--px) var(--px) 0 var(--mc-aqua-sh);
+      background: var(--ore-void);
+      border: var(--px) solid var(--ore-border);
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       VANILLA SERVER CONSOLE (Solid Dark Chat Box + Classic #000000 Input)
+       ========================================================================= */
+    .console-log {
+      background: rgba(0, 0, 0, 0.72);
+      border: var(--px) solid var(--ore-border);
+      box-shadow:
+        inset var(--px) var(--px) 0 #0A0A0B,
+        inset calc(var(--px) * -1) calc(var(--px) * -1) 0 #48494A;
+      padding: 10px 12px;
+      flex: 1;
+      min-height: 232px;
+      overflow-y: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.65;
+      margin-bottom: 10px;
+    }
+
+    .log-line {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .log-time { color: #7E8085; }
+    .log-info { color: #FFFFFF; text-shadow: var(--px) var(--px) 0 #3F3F3F; }
+    .log-join { color: var(--mc-yellow); text-shadow: var(--px) var(--px) 0 var(--mc-yellow-sh); }
+    .log-ok   { color: var(--mc-lime); text-shadow: var(--px) var(--px) 0 var(--mc-lime-sh); }
+    .log-warn { color: var(--mc-gold); text-shadow: var(--px) var(--px) 0 var(--mc-gold-sh); }
+    .log-cmd  { color: var(--mc-aqua); text-shadow: var(--px) var(--px) 0 var(--mc-aqua-sh); }
+
+    .console-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    /* Authentic Vanilla Text Field (#000000 bg + #A0A0A0 2px border -> #FFFFFF on focus) */
+    .mc-input {
+      flex: 1;
+      background: #000000;
+      border: var(--px) solid #A0A0A0;
+      color: #FFFFFF;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    .mc-input:focus {
+      border-color: #FFFFFF;
+    }
+
+    .mc-input::placeholder {
+      color: #707070;
+    }
+
+    .cmd-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .cmd-label {
+      font-size: 11px;
+      color: var(--ore-text-dim);
+      margin-right: 4px;
+    }
+
+    .stone-chip {
+      background: #48494A;
+      border: var(--px) solid #1E1E1F;
+      box-shadow:
+        inset 0 var(--px) 0 #6B6D70,
+        inset 0 calc(var(--px) * -1) 0 #2E2F30;
+      color: #E0E0E0;
+      text-shadow: var(--px) var(--px) 0 #2A2A2A;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 3px 8px;
+      cursor: pointer;
+    }
+
+    .stone-chip:hover {
+      background: #585A5D;
+      color: #FFFFA0;
+      outline: var(--px) solid #FFFFFF;
+      outline-offset: 0;
+    }
+
+    .stone-chip:active {
+      background: #363739;
+    }
+
+    @media (max-width: 1120px) {
+      .split-grid { grid-template-columns: 1fr; }
+      .telemetry-bar { grid-template-columns: repeat(2, 1fr); }
+      .right-top-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP ORE UI NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="server-id">
+        <div class="server-icon-frame" id="brand-icon"></div>
+        <div>
+          <div class="server-name px-font">IRONVALE SMP</div>
+          <div class="server-meta mono">1.21.4 Fabric · Survival · Hard · Seed -4189203481</div>
+        </div>
+      </div>
+
+      <nav class="ore-tabs" aria-label="Server views">
+        <button class="ore-tab active" data-tab="overview">Overview</button>
+        <button class="ore-tab" data-tab="world">World Rules</button>
+        <button class="ore-tab" data-tab="mods">Mods (4)</button>
+        <button class="ore-tab" data-tab="console">Console</button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="status-well" title="Server healthy — 24ms latency">
+          <span id="ping-icon"></span>
+          <span class="status-online" id="status-text">ONLINE · 20.0 TPS</span>
+        </div>
+        <button class="ore-btn ore-btn-primary" id="btn-save">Save World</button>
+        <button class="ore-btn ore-btn-danger" id="btn-restart">Restart</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- DIEGETIC TELEMETRY STRIP (Zero fake SaaS % trend badges) -->
+    <section class="telemetry-bar" aria-label="Server Telemetry">
+      <div class="tele-cell">
+        <div class="tele-icon-well" id="ico-players"></div>
+        <div>
+          <div class="tele-label">Players Online</div>
+          <div class="tele-value">14 / 40</div>
+          <div class="tele-sub mono">k_morrison + 13 active</div>
+        </div>
+      </div>
+      <div class="tele-cell">
+        <div class="tele-icon-well" id="ico-tps"></div>
+        <div>
+          <div class="tele-label">Server Tick Rate</div>
+          <div class="tele-value" style="color:var(--mc-lime);text-shadow:var(--px) var(--px) 0 var(--mc-lime-sh)">20.0 TPS</div>
+          <div class="tele-sub mono">11.4 mspt · 50ms budget</div>
+        </div>
+      </div>
+      <div class="tele-cell">
+        <div class="tele-icon-well" id="ico-chunks"></div>
+        <div>
+          <div class="tele-label">Loaded Chunks</div>
+          <div class="tele-value">4,812</div>
+          <div class="tele-sub mono">Sim Dist 12 · View Dist 16</div>
+        </div>
+      </div>
+      <div class="tele-cell">
+        <div class="tele-icon-well" id="ico-time"></div>
+        <div>
+          <div class="tele-label">Overworld Clock</div>
+          <div class="tele-value" id="world-day">Day 142</div>
+          <div class="tele-sub mono" id="world-weather">09:24 · Clear Weather</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN SPLIT PANE -->
+    <section class="split-grid">
+      <!-- LEFT PANE: PLAYER VITALS + CLASSIC JAVA #C6C6C6 INVENTORY CONTAINER -->
+      <article class="ore-panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span id="ico-chest-head"></span>
+            <span>Player Inspector</span>
+          </div>
+          <div class="player-switcher">
+            <button class="player-tab active" data-player="k_morrison">k_morrison</button>
+            <button class="player-tab" data-player="m_chen">m_chen</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <!-- AUTHENTIC VANILLA HUD VITALS WELL -->
+          <div class="hud-well">
+            <div class="vitals-grid">
+              <div class="vital-col">
+                <div class="vital-caption" id="armor-caption">ARMOR 16/20</div>
+                <div class="vital-strip" id="armor-strip"></div>
+                <div class="vital-strip" id="heart-strip" style="margin-top:2px"></div>
+              </div>
+              <div class="vital-col" style="align-items:flex-end">
+                <div class="vital-caption" id="hunger-caption">HEALTH 17/20 · HUNGER 17/20</div>
+                <div style="height:var(--vital-size)"></div>
+                <div class="vital-strip" id="hunger-strip" style="margin-top:2px"></div>
+              </div>
+            </div>
+
+            <div class="xp-stage">
+              <div class="xp-level-num" id="xp-level">34</div>
+              <div class="xp-track">
+                <div class="xp-fill" id="xp-fill"></div>
+                <div class="xp-segments" id="xp-segments"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AUTHENTIC CLASSIC JAVA #C6C6C6 INVENTORY PANEL -->
+          <div class="classic-stage">
+            <div class="mc-container-outer">
+              <div class="mc-container">
+                <div class="mc-container-head">
+                  <div class="mc-container-title" id="inv-title">Inventory — k_morrison</div>
+                  <div class="mc-container-coords" id="inv-coords">X:-248 Y:64 Z:1092</div>
+                </div>
+                <div class="mc-inv-layout">
+                  <div class="mc-armor-col" id="armor-slots" aria-label="Equipped Armor"></div>
+                  <div class="mc-grids">
+                    <div class="mc-slot-grid" id="main-inv-grid" aria-label="Main Inventory 27 slots"></div>
+                    <div class="mc-slot-grid" id="hotbar-grid" aria-label="Hotbar 9 slots"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PINNED CANONICAL VANILLA #100010 ITEM INSPECTOR -->
+          <div class="mc-tooltip-box" id="pinned-inspector"></div>
+        </div>
+      </article>
+
+      <!-- RIGHT COLUMN: WORLD RULES + LOADED MODS + VANILLA CONSOLE -->
+      <div class="right-stack">
+        <div class="right-top-grid">
+          <!-- WORLD RULES & CONTROLS -->
+          <article class="ore-panel" id="panel-world">
+            <div class="panel-head">
+              <div class="panel-title">
+                <span id="ico-rules-head"></span>
+                <span>World Rules</span>
+              </div>
+              <span class="mono" style="font-size:11px;color:var(--ore-text-dim)">gamerule</span>
+            </div>
+            <div class="panel-body">
+              <div class="rule-row">
+                <div>
+                  <div class="rule-name">Whitelist</div>
+                  <div class="rule-desc">Restrict joins to approved UUIDs</div>
+                </div>
+                <button class="ore-toggle on" data-rule="whitelist" aria-pressed="true">
+                  <span>I</span><span>O</span><span class="ore-toggle-knob"></span>
+                </button>
+              </div>
+              <div class="rule-row">
+                <div>
+                  <div class="rule-name">PvP Combat</div>
+                  <div class="rule-desc">Allow player-vs-player damage</div>
+                </div>
+                <button class="ore-toggle on" data-rule="pvp" aria-pressed="true">
+                  <span>I</span><span>O</span><span class="ore-toggle-knob"></span>
+                </button>
+              </div>
+              <div class="rule-row" style="margin-bottom:0">
+                <div>
+                  <div class="rule-name">Keep Inventory</div>
+                  <div class="rule-desc">Preserve items &amp; XP on death</div>
+                </div>
+                <button class="ore-toggle" data-rule="keepInventory" aria-pressed="false">
+                  <span>I</span><span>O</span><span class="ore-toggle-knob"></span>
+                </button>
+              </div>
+
+              <div class="quick-actions-row">
+                <button class="ore-btn ore-btn-iron" id="btn-backup">Backup</button>
+                <button class="ore-btn ore-btn-iron" id="btn-reload">Reload Packs</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- LOADED MODS (Resource-Pack Menu Style) -->
+          <article class="ore-panel" id="panel-mods">
+            <div class="panel-head">
+              <div class="panel-title">
+                <span id="ico-mods-head"></span>
+                <span>Loaded Mods</span>
+              </div>
+              <span class="mono" style="font-size:11px;color:var(--ore-text-dim)">Fabric 0.16.10</span>
+            </div>
+            <div class="panel-body">
+              <div class="mod-list" id="mod-list"></div>
+            </div>
+          </article>
+        </div>
+
+        <!-- LIVE VANILLA SERVER CONSOLE -->
+        <article class="ore-panel" id="panel-console">
+          <div class="panel-head">
+            <div class="panel-title">
+              <span id="ico-console-head"></span>
+              <span>Server Console</span>
+            </div>
+            <span class="mono" style="font-size:11px;color:var(--mc-lime);text-shadow:var(--px) var(--px) 0 var(--mc-lime-sh)">stdout · live</span>
+          </div>
+          <div class="panel-body">
+            <div class="console-log" id="console-log" role="log" aria-live="polite">
+              <div class="log-line"><span class="log-time">[03:39:04]</span> <span class="log-info">[Server thread/INFO]: Preparing spawn area: 100%</span></div>
+              <div class="log-line"><span class="log-time">[03:39:05]</span> <span class="log-ok">[Server thread/INFO]: Done (2.418s)! For help, type "help"</span></div>
+              <div class="log-line"><span class="log-time">[03:41:12]</span> <span class="log-join">k_morrison joined the game</span></div>
+              <div class="log-line"><span class="log-time">[03:42:05]</span> <span class="log-info">&lt;m_chen&gt; trading Mending books at north village trading hall</span></div>
+              <div class="log-line"><span class="log-time">[03:43:29]</span> <span class="log-info">&lt;k_morrison&gt; on my way, bringing 24 iron ingots</span></div>
+              <div class="log-line"><span class="log-time">[03:44:18]</span> <span class="log-ok">[Server thread/INFO]: Saved the game (4,812 chunks flushed)</span></div>
+              <div class="log-line"><span class="log-time">[03:45:02]</span> <span class="log-warn">[Server thread/INFO]: Auto-backup scheduled for Day 143 (04:00)</span></div>
+              <div class="log-line"><span class="log-time">[03:46:11]</span> <span class="log-join">r_sato has made the advancement [Cover Me in Debris]</span></div>
+            </div>
+
+            <form class="console-bar" id="console-form">
+              <input class="mc-input" id="console-input" type="text" autocomplete="off" placeholder="/tps, /list, /time set day, /weather clear, or chat message..." />
+              <button class="ore-btn ore-btn-primary" type="submit">Run</button>
+            </form>
+
+            <div class="cmd-chips">
+              <span class="cmd-label mono">Quick commands:</span>
+              <button class="stone-chip" data-cmd="/tps">/tps</button>
+              <button class="stone-chip" data-cmd="/list">/list</button>
+              <button class="stone-chip" data-cmd="/time set day">/time set day</button>
+              <button class="stone-chip" data-cmd="/weather clear">/weather clear</button>
+              <button class="stone-chip" data-cmd="/save-all">/save-all</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- FLOATING CURSOR-FOLLOWING VANILLA TOOLTIP -->
+  <div id="floating-tooltip" class="mc-tooltip-box"></div>
+
+  <script>
+    /* =========================================================================
+       INTEGER-GRID PIXEL MATRIX -> CRISP <svg shape-rendering="crispEdges">
+       Zero curves, zero anti-aliasing, zero mixels.
+       ========================================================================= */
+    function pxSvg(rows, palette, cls) {
+      const h = rows.length;
+      const w = rows[0].length;
+      let rects = "";
+      for (let y = 0; y < h; y++) {
+        const row = rows[y];
+        let x = 0;
+        while (x < w) {
+          const ch = row[x];
+          if (ch === "." || ch === " " || !palette[ch]) {
+            x++;
+            continue;
+          }
+          let run = 1;
+          while (x + run < w && row[x + run] === ch) run++;
+          rects += `<rect x="${x}" y="${y}" width="${run}" height="1" fill="${palette[ch]}"/>`;
+          x += run;
+        }
+      }
+      return `<svg class="px-sprite ${cls}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
+    }
+
+    /* =========================================================================
+       HAND-CRAFTED CANONICAL PIXEL ART MATRICES (9x9, 10x8, 12x12, 16x16)
+       ========================================================================= */
+    const SPRITES = {
+      /* 16x16 Grass Block (stepped hanging grass overhangs + multi-tone dirt + gray pebbles) */
+      grass: {
+        p: {
+          K: "#1E1E1F", g: "#76B843", G: "#5E9D34", d: "#467B24", s: "#35601A",
+          b: "#866043", B: "#6B4E35", l: "#9C7453", D: "#543B27", r: "#7E7E7E"
+        },
+        m: [
+          "KKKKKKKKKKKKKKKK",
+          "KgGGggGGgGGggGGK",
+          "KGGdGGgGGdGGgGGK",
+          "KgdGGdGGgGGdGGdK",
+          "KGdsGdsGddGGdsGK",
+          "KbdsbdsbGdsbbdsK",
+          "KbbBbbsbBbdbBbbK",
+          "KblBbbBblbBbrbBK",
+          "KbBbDbbBbBbbDbBK",
+          "KlbBbbBbrbBblbBK",
+          "KbBbDbbBbDbbBbBK",
+          "KbbblBbbBbbblBbK",
+          "KbDbbBbrBbDbBbDK",
+          "KbbBbblBbBbbBbbK",
+          "KbDbbDbBbDbbDbDK",
+          "KKKKKKKKKKKKKKKK"
+        ]
+      },
+
+      /* 10x8 Vanilla 5-Bar Ping Meter */
+      ping: {
+        p: { G: "#00FF21", S: "#007A10" },
+        m: [
+          "........G.",
+          "........GS",
+          "......G.GS",
+          "......GSGS",
+          "....G.GSGS",
+          "..G.GSGSGS",
+          "G.GSGSGSGS",
+          "GSGSGSGSGS"
+        ]
+      },
+
+      /* 9x9 Vanilla Hearts (Full, Half, Empty) */
+      heartFull: {
+        p: { K: "#000000", R: "#FF1313", D: "#B80000", W: "#FFFFFF" },
+        m: [
+          ".KK...KK.",
+          "KRRK.KRRK",
+          "KRWRKRRRK",
+          "KRRRRRRDK",
+          "KRRRRRRDK",
+          ".KRRRRDK.",
+          "..KRRDK..",
+          "...KDK...",
+          "....K...."
+        ]
+      },
+      heartHalf: {
+        p: { K: "#000000", R: "#FF1313", W: "#FFFFFF", E: "#2B1414" },
+        m: [
+          ".KK...KK.",
+          "KRRK.KEEK",
+          "KRWRKEEEK",
+          "KRRREEEEK",
+          "KRRREEEEK",
+          ".KRREEEK.",
+          "..KREEK..",
+          "...KEK...",
+          "....K...."
+        ]
+      },
+      heartEmpty: {
+        p: { K: "#000000", E: "#2B1414" },
+        m: [
+          ".KK...KK.",
+          "KEEK.KEEK",
+          "KEEEKEEEK",
+          "KEEEEEEEk".replace("k", "K"),
+          "KEEEEEEEX".replace("X", "K"),
+          ".KEEEEEK.",
+          "..KEEEK..",
+          "...KEK...",
+          "....K...."
+        ]
+      },
+
+      /* 9x9 Vanilla Armor Chestplates */
+      armorFull: {
+        p: { K: "#000000", H: "#FFFFFF", L: "#CFD2D6", D: "#7E8287" },
+        m: [
+          ".KK...KK.",
+          "KHHKKKHLK",
+          "KHLLLLLDK",
+          "KLLLLLDDK",
+          "KLLLLLDDK",
+          ".KLLLDDK.",
+          ".KLLLDDK.",
+          ".KLLLDDK.",
+          "..KKKKK.."
+        ]
+      },
+      armorEmpty: {
+        p: { K: "#000000", E: "#282A2E" },
+        m: [
+          ".KK...KK.",
+          "KEEKKKEEK",
+          "KEEEEEEEX".replace("X", "K"),
+          "KEEEEEEEX".replace("X", "K"),
+          "KEEEEEEEX".replace("X", "K"),
+          ".KEEEEEK.",
+          ".KEEEEEK.",
+          ".KEEEEEK.",
+          "..KKKKK.."
+        ]
+      },
+
+      /* 9x9 Vanilla Hunger Shanks */
+      hungerFull: {
+        p: { K: "#000000", H: "#E0965A", M: "#BA6830", D: "#7E3E1C", B: "#E2D4B7", W: "#FFFFFF" },
+        m: [
+          "....KKK..",
+          "...KMMHK.",
+          "..KMMMMK.",
+          "..KMMMDK.",
+          ".KBKMDK..",
+          "KBBKKK...",
+          "KBWBK....",
+          ".KBK.....",
+          "..K......"
+        ]
+      },
+      hungerHalf: {
+        p: { K: "#000000", M: "#BA6830", E: "#2A221C", B: "#E2D4B7", W: "#FFFFFF" },
+        m: [
+          "....KKK..",
+          "...KEEEK.",
+          "..KMEEEK.",
+          "..KMMEEK.",
+          ".KBKMEK..",
+          "KBBKKK...",
+          "KBWBK....",
+          ".KBK.....",
+          "..K......"
+        ]
+      },
+      hungerEmpty: {
+        p: { K: "#000000", E: "#2A221C" },
+        m: [
+          "....KKK..",
+          "...KEEEK.",
+          "..KEEEEK.",
+          "..KEEEEK.",
+          ".KEKEEK..",
+          "KEEKKK...",
+          "KEEEK....",
+          ".KEK.....",
+          "..K......"
+        ]
+      },
+
+      /* 12x12 Ore UI Glyphs */
+      icoPlayer: {
+        p: { K: "#1E1E1F", H: "#4B3522", S: "#C79B74", E: "#FFFFFF", I: "#433475", M: "#8A5F42", N: "#A87B56" },
+        m: [
+          "KKKKKKKKKKKK",
+          "KHHHHHHHHHHK",
+          "KHHHHHHHHHHK",
+          "KHHSSSSSSHHK",
+          "KHSSSSSSSSHK",
+          "KSEISSSSISEK",
+          "KSSSSSSSSSSK",
+          "KSSSSNNSSSSK",
+          "KSSSMMMMSSSK",
+          "KSSSMSSMSSSK",
+          "KSSSSSSSSSSK",
+          "KKKKKKKKKKKK"
+        ]
+      },
+      icoClock: {
+        p: { K: "#1E1E1F", G: "#F5C83B", D: "#B58518", B: "#3A7BD5", Y: "#FFFF55", W: "#FFFFFF" },
+        m: [
+          "...KKKKKK...",
+          "..KGGGGGGK..",
+          ".KGBBBBBGGK.",
+          "KGBBBYYBBBGD".replace("D", "K"),
+          "KGBBYYYYBBGK",
+          "KGBBBYYBBBGK",
+          "KGBBBBBBBBGK",
+          "KGGGGWWGGGGK",
+          "KGDDDDDDDDGK",
+          ".KGGGGGGGGK.",
+          "..KDDDDDDK..",
+          "...KKKKKK..."
+        ]
+      },
+      icoRedstone: {
+        p: { K: "#240808", R: "#FF2A2A", D: "#AA0000", H: "#FF9090" },
+        m: [
+          "....KKKK....",
+          "...KRRRRK...",
+          "..KRHHRRRK..",
+          ".KRRRRRRDRK.",
+          "KRRRRRRDDRDK",
+          "KRHRRRDDRDDK",
+          "KRRRRDDRDDDK",
+          ".KRRDDRDDDK.",
+          "..KRDDDDDK..",
+          "...KDDDDK...",
+          "....KKKK....",
+          "............"
+        ]
+      },
+      icoChunk: {
+        p: { K: "#1E1E1F", G: "#6CC349", M: "#3C8527", D: "#7A583B", S: "#5E5E62" },
+        m: [
+          "....KKKK....",
+          "..KKGGGGKK..",
+          "KKGGGGGGGGKK",
+          "KGGGGMMGGGGK",
+          "KDDKGGGGKDDK",
+          "KDDDKGGKDDDK",
+          "KDDDSKKSDDDK",
+          "KDDDSKKSDDDK",
+          "KKDDSKKSDDKK",
+          "..KKKSSKKK..",
+          "....KKKK....",
+          "............"
+        ]
+      },
+      icoChest: {
+        p: { K: "#1E1E1F", W: "#B5833B", D: "#7E5621", L: "#D6A856", S: "#D0D1D4" },
+        m: [
+          "KKKKKKKKKKKK",
+          "KLLLLLLLLLLK",
+          "KWWWWWWWWWWK",
+          "KWWWWWWWWWWK",
+          "KKKKKSSKKKKK",
+          "KWWWWSSWWWWK",
+          "KWWWWKKWWWWK",
+          "KWWWWWWWWWWK",
+          "KDDDDDDDDDDK",
+          "KDDDDDDDDDDK",
+          "KKKKKKKKKKKK",
+          "............"
+        ]
+      },
+      icoSliders: {
+        p: { K: "#1E1E1F", L: "#D0D1D4", G: "#6CC349", S: "#6E7074" },
+        m: [
+          "............",
+          "KKKGGGGGGKKK",
+          "KLLKGGGGGGGK",
+          "KLLKGGGGGGGK",
+          "KKKGGGGGGKKK",
+          "............",
+          "KKKSSSSSSKKK",
+          "KSSSSSSSKLLK",
+          "KSSSSSSSKLLK",
+          "KKKSSSSSSKKK",
+          "............",
+          "............"
+        ]
+      },
+      icoMods: {
+        p: { K: "#1E1E1F", A: "#55FFFF", B: "#2CBAA8", D: "#1B7A70", W: "#FFFFFF" },
+        m: [
+          "....KKKK....",
+          "..KKWWWWKK..",
+          ".KWWAAAAWWK.",
+          "KAAABBBBAAAK",
+          "KBBKAAAAKBBK",
+          "KBBBKAAKBBBK",
+          "KBBBKKKKBBBK",
+          "KBBBDKKDBBBK",
+          ".KBBDDDDDBK.",
+          "..KKDDDDKK..",
+          "....KKKK....",
+          "............"
+        ]
+      },
+      icoTerminal: {
+        p: { K: "#1E1E1F", B: "#101012", G: "#55FF55", L: "#A0A0A0" },
+        m: [
+          "KKKKKKKKKKKK",
+          "KLLLLLLLLLLK",
+          "KBBBBBBBBBBK",
+          "KBGGBBBBBBBK",
+          "KBBGGBBBBBBK",
+          "KBBBGGBBBBBK",
+          "KBBGGBBBBBBK",
+          "KBGGGBGGGGGK",
+          "KBBBBBBBBBBK",
+          "KLLLLLLLLLLK",
+          "KKKKKKKKKKKK",
+          "............"
+        ]
+      },
+
+      /* =====================================================================
+         16x16 VANILLA ITEM & ARMOR SPRITES (Strict <rect> integer grids!)
+         ===================================================================== */
+      netherite_pickaxe: {
+        p: { K: "#1B191C", N: "#4D484F", H: "#7B747E", D: "#332F35", W: "#6E4B26", L: "#8F6538", S: "#4A3219" },
+        m: [
+          "................",
+          "......KKKKK.....",
+          ".....KHHHHNK....",
+          "....KHNNNNNDK...",
+          "....KNNNDDNNDK..",
+          ".....KK..KNNDK..",
+          "........KWNDDK..",
+          ".......KWLKNDK..",
+          "......KWLK.KDK..",
+          ".....KWLK...K...",
+          "....KWLK........",
+          "...KWLK.........",
+          "..KWLK..........",
+          ".KWSK...........",
+          ".KKK............",
+          "................"
+        ]
+      },
+      diamond_sword: {
+        p: { K: "#133B38", C: "#4AEDD9", H: "#A8FFF4", D: "#239B8D", W: "#6E4B26", L: "#8F6538", G: "#205B56" },
+        m: [
+          "................",
+          "............KKK.",
+          "...........KHHCK",
+          "..........KHHCCK",
+          ".........KHHCCDK",
+          "........KHHCCDK.",
+          ".......KHHCCDK..",
+          "...KK.KHHCCDK...",
+          "...KGKHHCCDK....",
+          "....KGGCCDK.....",
+          "....KWLGGK......",
+          "...KWLK.KGK.....",
+          "..KWLK...KK.....",
+          ".KWLK...........",
+          ".KKK............",
+          "................"
+        ]
+      },
+      golden_apple: {
+        p: { K: "#3A2606", G: "#FCDB5C", H: "#FFF7B2", D: "#D49B1A", S: "#6E4B26", L: "#4B8428" },
+        m: [
+          "................",
+          ".......KLL......",
+          ".......KSKK.....",
+          "....KKKKKKK.....",
+          "...KGGHGGGGK....",
+          "..KGGHHGGGGGK...",
+          "..KGHGGGGGGDK...",
+          "..KGGGGGGGGDK...",
+          "..KGGGGGGGGDK...",
+          "..KGGGGGGGDKK...",
+          "...KGGGGGGDK....",
+          "...KGGGGGDDK....",
+          "....KGGDDDK.....",
+          ".....KKKKK......",
+          "................",
+          "................"
+        ]
+      },
+      torch: {
+        p: { K: "#24160A", W: "#8F6538", D: "#5E3F1D", F: "#FF8800", Y: "#FFEE33", H: "#FFFFFF" },
+        m: [
+          "................",
+          ".......KK.......",
+          "......KFFK......",
+          "......KYYK......",
+          "......KHHK......",
+          "......KYYK......",
+          "......KKKK......",
+          "......KWDK......",
+          "......KWDK......",
+          "......KWDK......",
+          "......KWDK......",
+          "......KWDK......",
+          "......KWDK......",
+          "......KWDK......",
+          "......KKKK......",
+          "................"
+        ]
+      },
+      cooked_beef: {
+        p: { K: "#26120B", M: "#8E4A24", H: "#C47542", D: "#5C2C14", F: "#E0B489" },
+        m: [
+          "................",
+          "................",
+          ".....KKKKKK.....",
+          "...KKHHMMMMKK...",
+          "..KHFFHMMMDMMK..",
+          ".KHHFHMMMMDDMMK.",
+          ".KHMMMMMMDDDMMK.",
+          ".KMMMMMMDDDDMK..",
+          "..KMMMMDDDDDK...",
+          "..KMMMDDDDDK....",
+          "...KKDDDDKK.....",
+          ".....KKKK.......",
+          "................",
+          "................",
+          "................",
+          "................"
+        ]
+      },
+      ender_pearl: {
+        p: { K: "#061D1A", D: "#0C3B34", M: "#166E60", B: "#2EB8A2", H: "#8CFCE8" },
+        m: [
+          "................",
+          "................",
+          ".....KKKKKK.....",
+          "...KKDDDDDDKK...",
+          "..KDDMMMMMMDDK..",
+          "..KDMMBBBBMMDK..",
+          ".KDMMBBHHBBMMDK.",
+          ".KDMMBHHHHBMMDK.",
+          ".KDMMBBHHBBMMDK.",
+          ".KDMMMBBBBMMMDK.",
+          "..KDDMMMMMMDDK..",
+          "..KDDDDDDDDDDK..",
+          "...KKDDDDDDKK...",
+          ".....KKKKKK.....",
+          "................",
+          "................"
+        ]
+      },
+      shield: {
+        p: { K: "#1E1E1F", I: "#AEB2B8", H: "#E6E8EC", W: "#A67C46", D: "#7A572C" },
+        m: [
+          "................",
+          "...KKKKKKKKKK...",
+          "..KHHHHHHHHIIK..",
+          "..KHWWWWWWWWIK..",
+          "..KHWWWDWWWWIK..",
+          "..KWWWWWWWWWIK..",
+          "..KWWWDWWWDWIK..",
+          "..KWWWWWWWWWIK..",
+          "..KWWWWWWWWWIK..",
+          "..KWWWDWWWWDIK..",
+          "...KWWWWWWWWK...",
+          "...KWWWWWWWWK...",
+          "....KIIWWIIK....",
+          ".....KKIIKK.....",
+          ".......KK.......",
+          "................"
+        ]
+      },
+      oak_planks: {
+        p: { K: "#3D2B16", L: "#C49E62", M: "#A8844A", D: "#8C6937", S: "#6B4E24" },
+        m: [
+          "................",
+          ".KKKKKKKKKKKKKK.",
+          ".KLLMMLLMLMLLMK.",
+          ".KMMMLMMMMLMMDK.",
+          ".KSSSSSSSSSSSSK.",
+          ".KMLLMLMLLMLMLK.",
+          ".KDMMLMMMMLMMMK.",
+          ".KSSSSSSSSSSSSK.",
+          ".KLLMLMLLMMLLMK.",
+          ".KMMMMLMMMLMMDK.",
+          ".KSSSSSSSSSSSSK.",
+          ".KMLMLLMLMLLMLK.",
+          ".KMMMDMMMMLMMMK.",
+          ".KDDDDDDDDDDDDK.",
+          ".KKKKKKKKKKKKKK.",
+          "................"
+        ]
+      },
+      cobblestone: {
+        p: { K: "#2C2C2C", L: "#A6A6A6", M: "#828282", D: "#5E5E5E" },
+        m: [
+          "................",
+          ".KKKKKKKKKKKKKK.",
+          ".KLLMKLLLMKLLMK.",
+          ".KMMDKMMMDKMMDK.",
+          ".KDDDDKKKKDDDDK.",
+          ".KKKLLMMKLLMMKK.",
+          ".KMKMMMDKMMMDMK.",
+          ".KDKDDDDKDDDDDK.",
+          ".KLLMMKKKLLMMKK.",
+          ".KMMMDKMKMMMDMK.",
+          ".KDDDDKDKDDDDDK.",
+          ".KKLLMMKKLLMMKK.",
+          ".KMMMDKMMMDKMMK.",
+          ".KDDDDKDDDDKDDK.",
+          ".KKKKKKKKKKKKKK.",
+          "................"
+        ]
+      },
+      iron_ingot: {
+        p: { K: "#2E2E30", W: "#FFFFFF", L: "#D8D8DC", M: "#A8A8AE", D: "#787880" },
+        m: [
+          "................",
+          "................",
+          "........KKKK....",
+          "......KKWWWWK...",
+          ".....KWWLLLLMK..",
+          "....KWWLLLLMMDK.",
+          "...KWWLLLLMMDK..",
+          "..KWWLLLLMMDK...",
+          ".KWWLLLLMMDK....",
+          ".KWLLLLMMDK.....",
+          ".KLLMMMMDK......",
+          ".KDDDDDDK.......",
+          "..KKKKKK........",
+          "................",
+          "................",
+          "................"
+        ]
+      },
+      redstone: {
+        p: { K: "#3B0606", H: "#FF7878", R: "#FF1E1E", D: "#AA0000" },
+        m: [
+          "................",
+          "................",
+          ".......KK.......",
+          "......KRRK..KK..",
+          "....KKRHRK.KRRK.",
+          "...KRRHRRRK.KK..",
+          "..KRRRRRRRDK....",
+          "..KRHRRRRRDDK...",
+          ".KRRRRRRDRDDDK..",
+          ".KDRRRRRDDDDDK..",
+          "..KKRRRRDDKKK...",
+          "....KRRDDK.KK...",
+          "..KK.KKKK.KDDK..",
+          ".KRRK......KK...",
+          "..KK............",
+          "................"
+        ]
+      },
+      diamond: {
+        p: { K: "#123C38", H: "#C8FFF8", C: "#4AEDD9", M: "#2CBAA8", D: "#1A7D72" },
+        m: [
+          "................",
+          "................",
+          ".....KKKKKK.....",
+          "...KKHHHHCCKK...",
+          "..KHHHCCCCCCMK..",
+          ".KHHCCCCCCCMMMK.",
+          ".KHCCCCCCCMMMDK.",
+          ".KCCCCCCCMMMDDK.",
+          ".KCCCCCCMMMMDDK.",
+          "..KCCCCMMMMDDK..",
+          "...KCCMMMMDDK...",
+          "....KCMMMDDK....",
+          ".....KKDDKK.....",
+          ".......KK.......",
+          "................",
+          "................"
+        ]
+      },
+      compass: {
+        p: { K: "#1E1E1F", I: "#B4B6BC", D: "#6C6E74", F: "#3A3C40", R: "#FF2A2A", W: "#FFFFFF" },
+        m: [
+          "................",
+          ".....KKKKKK.....",
+          "...KKIIIIIIKK...",
+          "..KIIFFFFFFIIK..",
+          ".KIFFFWFFFFFDIK.",
+          ".KIFFFFRFFFFDIK.",
+          ".KIFFFFRRFFFDIK.",
+          ".KIFFFFRFFFFDIK.",
+          ".KIFFFFWFFFFDIK.",
+          ".KIFFFFFFFFFDIK.",
+          "..KIDFFFFFFDIK..",
+          "...KKDDDDDDKK...",
+          ".....KKKKKK.....",
+          "................",
+          "................",
+          "................"
+        ]
+      },
+      water_bucket: {
+        p: { K: "#222428", L: "#D8DAE0", M: "#9FA2AA", D: "#6B6E75", B: "#3468EB", H: "#68A0FF" },
+        m: [
+          "................",
+          "....KKKKKKKK....",
+          "...KLHHHHHHLK...",
+          "..KLHBBBBBBHLK..",
+          "..KLBBBBBBBBLK..",
+          "..KMLLLLLLLLMk".replace("k", "K"),
+          "..KMLMMMMMMDMK..",
+          "...KMLMMMMDMK...",
+          "...KMLMMMMDMK...",
+          "...KMLMMMMDMK...",
+          "....KMLMMDMK....",
+          "....KMDMMDMK....",
+          ".....KDDDDK.....",
+          "......KKKK......",
+          "................",
+          "................"
+        ]
+      },
+      crafting_table: {
+        p: { K: "#362312", L: "#C49E62", M: "#A47B42", D: "#785325", G: "#4A3114", S: "#8B8E94" },
+        m: [
+          "................",
+          ".KKKKKKKKKKKKKK.",
+          ".KLLGLLGLLGLLLK.",
+          ".KGGGGGGGGGGGGK.",
+          ".KMMGMMGMMGMMMK.",
+          ".KGGGGGGGGGGGGK.",
+          ".KDDDDDDDDDDDDK.",
+          ".KMMSSMMMMSSMMK.",
+          ".KMMSSMMMMSSMMK.",
+          ".KMMMMMMMMMMMMK.",
+          ".KMMSSMMDDDDMMK.",
+          ".KMMSSMMDDDDMMK.",
+          ".KMMMMMMMMMMMMK.",
+          ".KDDDDDDDDDDDDK.",
+          ".KKKKKKKKKKKKKK.",
+          "................"
+        ]
+      },
+      /* Netherite Armor Icons (4 Equipment Slots) */
+      netherite_helmet: {
+        p: { K: "#19171B", H: "#746D78", N: "#4C474F", D: "#322E34" },
+        m: [
+          "................",
+          "................",
+          "....KKKKKKKK....",
+          "...KHHHHHHHHK...",
+          "..KHNNNNNNNNDK..",
+          "..KNNNNNNNNDDK..",
+          "..KNNNKKKKNDDK..",
+          "..KNNK....KDDK..",
+          "..KNNK....KDDK..",
+          "..KNNK....KDDK..",
+          "..KKKK....KKKK..",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................"
+        ]
+      },
+      netherite_chestplate: {
+        p: { K: "#19171B", H: "#746D78", N: "#4C474F", D: "#322E34" },
+        m: [
+          "................",
+          "..KKKK....KKKK..",
+          ".KHHHHKKKKHHHHK.",
+          ".KHNNNNNNNNNNDK.",
+          ".KNNNNNNNNNNDDK.",
+          ".KNNKNNNNNNKDDK.",
+          ".KKKKNNNNNNKKKK.",
+          "....KNNNNNDDK...",
+          "....KNNNNNDDK...",
+          "....KNNNNNDDK...",
+          "....KNNNNNDDK...",
+          "....KDDDDDDDK...",
+          "....KKKKKKKKK...",
+          "................",
+          "................",
+          "................"
+        ]
+      },
+      netherite_leggings: {
+        p: { K: "#19171B", H: "#746D78", N: "#4C474F", D: "#322E34" },
+        m: [
+          "................",
+          "................",
+          "...KKKKKKKKKK...",
+          "...KHHHHHHHHK...",
+          "...KNNNNNNDDK...",
+          "...KNNNKKNDDK...",
+          "...KNNK..KDDK...",
+          "...KNNK..KDDK...",
+          "...KNNK..KDDK...",
+          "...KNNK..KDDK...",
+          "...KNNK..KDDK...",
+          "...KDDK..KDDK...",
+          "...KKKK..KKKK...",
+          "................",
+          "................",
+          "................"
+        ]
+      },
+      netherite_boots: {
+        p: { K: "#19171B", H: "#746D78", N: "#4C474F", D: "#322E34" },
+        m: [
+          "................",
+          "................",
+          "................",
+          "................",
+          "...KKKK..KKKK...",
+          "...KHHK..KHHK...",
+          "...KNNK..KNNK...",
+          "...KNNK..KNNK...",
+          "..KHNNK..KNNDK..",
+          "..KNNNK..KNNDK..",
+          "..KDDDK..KDDDK..",
+          "..KKKKK..KKKKK..",
+          "................",
+          "................",
+          "................",
+          "................"
+        ]
+      }
+    };
+
+    /* =========================================================================
+       PLAYER INVENTORY DATA (Two Inspectable Online Players)
+       ========================================================================= */
+    const PLAYERS = {
+      k_morrison: {
+        name: "k_morrison",
+        coords: "X:-248 Y:64 Z:1092",
+        health: 17,
+        armor: 16,
+        hunger: 17,
+        level: 34,
+        xpPct: 68,
+        armorItems: [
+          { sprite: "netherite_helmet", name: "Netherite Helmet", rarity: "rare", enchant: ["Protection IV", "Respiration III", "Mending"], attrs: ["+3 Armor", "+3 Armor Toughness", "+1 Knockback Resistance"], dur: [389, 407], id: "minecraft:netherite_helmet" },
+          { sprite: "netherite_chestplate", name: "Netherite Chestplate", rarity: "rare", enchant: ["Protection IV", "Unbreaking III", "Mending"], attrs: ["+8 Armor", "+3 Armor Toughness", "+1 Knockback Resistance"], dur: [540, 592], id: "minecraft:netherite_chestplate" },
+          { sprite: "netherite_leggings", name: "Netherite Leggings", rarity: "rare", enchant: ["Protection IV", "Swift Sneak III"], attrs: ["+6 Armor", "+3 Armor Toughness"], dur: [512, 555], id: "minecraft:netherite_leggings" },
+          { sprite: "netherite_boots", name: "Netherite Boots", rarity: "rare", enchant: ["Feather Falling IV", "Depth Strider III"], attrs: ["+3 Armor", "+3 Armor Toughness"], dur: [441, 481], id: "minecraft:netherite_boots" }
+        ],
+        /* 27 Main inventory slots (sparse array) */
+        main: {
+          0: { sprite: "oak_planks", name: "Oak Planks", count: 48, rarity: "common", id: "minecraft:oak_planks" },
+          1: { sprite: "cobblestone", name: "Cobblestone", count: 64, rarity: "common", id: "minecraft:cobblestone" },
+          2: { sprite: "iron_ingot", name: "Iron Ingot", count: 24, rarity: "common", id: "minecraft:iron_ingot" },
+          3: { sprite: "redstone", name: "Redstone Dust", count: 42, rarity: "common", id: "minecraft:redstone" },
+          4: { sprite: "diamond", name: "Diamond", count: 7, rarity: "common", id: "minecraft:diamond" },
+          5: { sprite: "compass", name: "Compass", count: 1, rarity: "common", id: "minecraft:compass" },
+          6: { sprite: "crafting_table", name: "Crafting Table", count: 2, rarity: "common", id: "minecraft:crafting_table" },
+          9: { sprite: "cobblestone", name: "Cobblestone", count: 64, rarity: "common", id: "minecraft:cobblestone" },
+          10: { sprite: "torch", name: "Torch", count: 32, rarity: "common", id: "minecraft:torch" }
+        },
+        /* 9 Hotbar slots */
+        hotbar: {
+          0: { sprite: "netherite_pickaxe", name: "Netherite Pickaxe", count: 1, rarity: "rare", enchant: ["Efficiency V", "Unbreaking III", "Fortune III", "Mending"], attrs: ["6 Attack Damage", "1.2 Attack Speed"], dur: [1842, 2031], id: "minecraft:netherite_pickaxe" },
+          1: { sprite: "diamond_sword", name: "Diamond Sword", count: 1, rarity: "rare", enchant: ["Sharpness V", "Looting III", "Sweeping Edge III"], attrs: ["10 Attack Damage", "1.6 Attack Speed"], dur: [1120, 1561], id: "minecraft:diamond_sword" },
+          2: { sprite: "golden_apple", name: "Golden Apple", count: 12, rarity: "uncommon", attrs: ["Regeneration II (0:05)", "Absorption (2:00)"], id: "minecraft:golden_apple" },
+          3: { sprite: "torch", name: "Torch", count: 64, rarity: "common", id: "minecraft:torch" },
+          4: { sprite: "cooked_beef", name: "Steak", count: 32, rarity: "common", id: "minecraft:cooked_beef" },
+          5: { sprite: "ender_pearl", name: "Ender Pearl", count: 16, rarity: "common", id: "minecraft:ender_pearl" },
+          6: { sprite: "water_bucket", name: "Water Bucket", count: 1, rarity: "common", id: "minecraft:water_bucket" },
+          7: { sprite: "shield", name: "Shield", count: 1, rarity: "common", dur: [158, 336], id: "minecraft:shield" },
+          8: { sprite: "oak_planks", name: "Oak Planks", count: 36, rarity: "common", id: "minecraft:oak_planks" }
+        }
+      },
+      m_chen: {
+        name: "m_chen",
+        coords: "X:118 Y:71 Z:-412",
+        health: 20,
+        armor: 12,
+        hunger: 19,
+        level: 47,
+        xpPct: 42,
+        armorItems: [
+          { sprite: "netherite_helmet", name: "Netherite Helmet", rarity: "rare", enchant: ["Protection IV", "Aqua Affinity"], dur: [310, 407], id: "minecraft:netherite_helmet" },
+          { sprite: "netherite_chestplate", name: "Netherite Chestplate", rarity: "rare", enchant: ["Protection IV"], dur: [490, 592], id: "minecraft:netherite_chestplate" },
+          null,
+          { sprite: "netherite_boots", name: "Netherite Boots", rarity: "rare", enchant: ["Feather Falling IV"], dur: [401, 481], id: "minecraft:netherite_boots" }
+        ],
+        main: {
+          0: { sprite: "diamond", name: "Diamond", count: 19, rarity: "common", id: "minecraft:diamond" },
+          1: { sprite: "redstone", name: "Redstone Dust", count: 64, rarity: "common", id: "minecraft:redstone" },
+          2: { sprite: "iron_ingot", name: "Iron Ingot", count: 52, rarity: "common", id: "minecraft:iron_ingot" },
+          3: { sprite: "oak_planks", name: "Oak Planks", count: 64, rarity: "common", id: "minecraft:oak_planks" },
+          4: { sprite: "crafting_table", name: "Crafting Table", count: 1, rarity: "common", id: "minecraft:crafting_table" }
+        },
+        hotbar: {
+          0: { sprite: "diamond_sword", name: "Diamond Sword", count: 1, rarity: "rare", enchant: ["Sharpness V", "Mending"], attrs: ["10 Attack Damage", "1.6 Attack Speed"], dur: [1490, 1561], id: "minecraft:diamond_sword" },
+          1: { sprite: "netherite_pickaxe", name: "Netherite Pickaxe", count: 1, rarity: "rare", enchant: ["Efficiency V", "Silk Touch", "Mending"], attrs: ["6 Attack Damage", "1.2 Attack Speed"], dur: [1998, 2031], id: "minecraft:netherite_pickaxe" },
+          2: { sprite: "cooked_beef", name: "Steak", count: 48, rarity: "common", id: "minecraft:cooked_beef" },
+          3: { sprite: "torch", name: "Torch", count: 64, rarity: "common", id: "minecraft:torch" },
+          4: { sprite: "compass", name: "Compass", count: 1, rarity: "common", id: "minecraft:compass" },
+          5: { sprite: "golden_apple", name: "Golden Apple", count: 6, rarity: "uncommon", id: "minecraft:golden_apple" }
+        }
+      }
+    };
+
+    const MODS = [
+      { icon: "crafting_table", name: "Fabric API", desc: "Core runtime hooks and registries for 1.21.4", ver: "0.115.0" },
+      { icon: "redstone", name: "Lithium", desc: "Server tick, AI, and chunk physics optimizer", ver: "0.14.7" },
+      { icon: "diamond", name: "FerriteCore", desc: "Blockstate memory footprint reduction", ver: "7.1.1" },
+      { icon: "compass", name: "Simple Voice Chat", desc: "Proximity voice audio on UDP port 24454", ver: "2.5.26" }
+    ];
+
+    let activePlayerKey = "k_morrison";
+    let selectedItem = PLAYERS.k_morrison.hotbar[0];
+    let selectedSlotKey = "hotbar-0";
+
+    /* Render Static Ore UI Icons */
+    document.getElementById("brand-icon").innerHTML = pxSvg(SPRITES.grass.m, SPRITES.grass.p, "px-16");
+    document.getElementById("ping-icon").innerHTML = pxSvg(SPRITES.ping.m, SPRITES.ping.p, "px-ping");
+    document.getElementById("ico-players").innerHTML = pxSvg(SPRITES.icoPlayer.m, SPRITES.icoPlayer.p, "px-12");
+    document.getElementById("ico-tps").innerHTML = pxSvg(SPRITES.icoRedstone.m, SPRITES.icoRedstone.p, "px-12");
+    document.getElementById("ico-chunks").innerHTML = pxSvg(SPRITES.icoChunk.m, SPRITES.icoChunk.p, "px-12");
+    document.getElementById("ico-time").innerHTML = pxSvg(SPRITES.icoClock.m, SPRITES.icoClock.p, "px-12");
+    document.getElementById("ico-chest-head").innerHTML = pxSvg(SPRITES.icoChest.m, SPRITES.icoChest.p, "px-12");
+    document.getElementById("ico-rules-head").innerHTML = pxSvg(SPRITES.icoSliders.m, SPRITES.icoSliders.p, "px-12");
+    document.getElementById("ico-mods-head").innerHTML = pxSvg(SPRITES.icoMods.m, SPRITES.icoMods.p, "px-12");
+    document.getElementById("ico-console-head").innerHTML = pxSvg(SPRITES.icoTerminal.m, SPRITES.icoTerminal.p, "px-12");
+
+    /* XP bar 18 segments */
+    document.getElementById("xp-segments").innerHTML = Array.from({ length: 18 }, () => `<div class="xp-seg"></div>`).join("");
+
+    /* Render Mod List */
+    document.getElementById("mod-list").innerHTML = MODS.map(m => `
+      <div class="mod-row">
+        ${pxSvg(SPRITES[m.icon].m, SPRITES[m.icon].p, "px-16")}
+        <div class="mod-info">
+          <div class="mod-name">${m.name}</div>
+          <div class="mod-desc">${m.desc}</div>
+        </div>
+        <span class="mod-ver">${m.ver}</span>
+      </div>
+    `).join("");
+
+    function durabilityColor(ratio) {
+      if (ratio > 0.6) return "#00FF00";
+      if (ratio > 0.3) return "#FFCC00";
+      return "#FF2A2A";
+    }
+
+    function buildTooltipHtml(item, includeIcon) {
+      if (!item) {
+        return `
+          <div class="mc-tooltip-frame">
+            <div class="tt-title tt-common">Empty Slot</div>
+            <div class="tt-ench">Select any occupied slot or press keys 1–9 to inspect hotbar items.</div>
+          </div>
+        `;
+      }
+      const rarityClass = item.rarity === "rare" ? "tt-rare" : item.rarity === "uncommon" ? "tt-uncommon" : item.rarity === "epic" ? "tt-epic" : "tt-common";
+      const sp = SPRITES[item.sprite];
+      const iconHtml = includeIcon && sp ? pxSvg(sp.m, sp.p, "px-16") : "";
+      const enchHtml = (item.enchant || []).map(e => `<div class="tt-ench">${e}</div>`).join("");
+      const attrHtml = (item.attrs && item.attrs.length)
+        ? `<div class="tt-attr-head">When Equipped:</div>` + item.attrs.map(a => `<div class="tt-attr">${a}</div>`).join("")
+        : "";
+      const durHtml = item.dur ? `<span class="tt-dur">Durability: ${item.dur[0]} / ${item.dur[1]}</span>` : `<span></span>`;
+      const stackText = item.count && item.count > 1 ? ` <span style="color:#AAAAAA">×${item.count}</span>` : "";
+
+      return `
+        <div class="mc-tooltip-frame">
+          <div class="tt-header">
+            ${iconHtml}
+            <div>
+              <div class="tt-title ${rarityClass}">${item.name}${stackText}</div>
+              ${enchHtml}
+            </div>
+          </div>
+          ${attrHtml}
+          <div class="tt-meta">
+            ${durHtml}
+            <span class="tt-id">${item.id}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildSlotButton(item, slotKey) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mc-slot" + (slotKey === selectedSlotKey ? " selected" : "");
+      btn.dataset.slotKey = slotKey;
+      btn.setAttribute("aria-label", item ? item.name : "Empty inventory slot");
+
+      if (item && SPRITES[item.sprite]) {
+        btn.innerHTML = pxSvg(SPRITES[item.sprite].m, SPRITES[item.sprite].p, "px-16");
+        if (item.enchant && item.enchant.length) {
+          const tag = document.createElement("span");
+          tag.className = "mc-enchant-tag";
+          btn.appendChild(tag);
+        }
+        /* Canonical rule: hide stack number when count === 1 */
+        if (item.count && item.count > 1) {
+          const qty = document.createElement("span");
+          qty.className = "mc-stack";
+          qty.textContent = String(item.count);
+          btn.appendChild(qty);
+        }
+        /* Canonical 13x2 pixel durability bar */
+        if (item.dur) {
+          const ratio = Math.max(0.05, Math.min(1, item.dur[0] / item.dur[1]));
+          const bar = document.createElement("span");
+          bar.className = "mc-durability";
+          const fill = document.createElement("span");
+          fill.className = "mc-durability-fill";
+          fill.style.display = "block";
+          fill.style.width = `${Math.round(ratio * 13) * 2}px`;
+          fill.style.background = durabilityColor(ratio);
+          bar.appendChild(fill);
+          btn.appendChild(bar);
+        }
+      }
+
+      btn.addEventListener("click", () => {
+        selectedSlotKey = slotKey;
+        selectedItem = item || null;
+        document.querySelectorAll(".mc-slot.selected").forEach(el => el.classList.remove("selected"));
+        btn.classList.add("selected");
+        document.getElementById("pinned-inspector").innerHTML = buildTooltipHtml(selectedItem, true);
+      });
+
+      const floatTip = document.getElementById("floating-tooltip");
+      btn.addEventListener("mouseenter", (e) => {
+        if (!item) return;
+        floatTip.innerHTML = buildTooltipHtml(item, false);
+        floatTip.style.display = "block";
+        positionTooltip(e);
+      });
+      btn.addEventListener("mousemove", (e) => {
+        if (floatTip.style.display === "block") positionTooltip(e);
+      });
+      btn.addEventListener("mouseleave", () => {
+        floatTip.style.display = "none";
+      });
+
+      return btn;
+    }
+
+    function positionTooltip(e) {
+      const tip = document.getElementById("floating-tooltip");
+      const x = Math.min(window.innerWidth - tip.offsetWidth - 12, e.clientX + 16);
+      const y = Math.max(12, e.clientY - 14);
+      tip.style.left = `${x}px`;
+      tip.style.top = `${y}px`;
+    }
+
+    function renderVitals(player) {
+      const armorStrip = document.getElementById("armor-strip");
+      const heartStrip = document.getElementById("heart-strip");
+      const hungerStrip = document.getElementById("hunger-strip");
+
+      let aHtml = "";
+      for (let i = 0; i < 10; i++) {
+        const sp = (i + 1) * 2 <= player.armor ? SPRITES.armorFull : SPRITES.armorEmpty;
+        aHtml += pxSvg(sp.m, sp.p, "px-9");
+      }
+      armorStrip.innerHTML = aHtml;
+
+      let hHtml = "";
+      for (let i = 0; i < 10; i++) {
+        const threshold = (i + 1) * 2;
+        const sp = player.health >= threshold ? SPRITES.heartFull : player.health === threshold - 1 ? SPRITES.heartHalf : SPRITES.heartEmpty;
+        hHtml += pxSvg(sp.m, sp.p, "px-9");
+      }
+      heartStrip.innerHTML = hHtml;
+
+      /* Hunger fills right-to-left in vanilla Minecraft */
+      let fHtml = "";
+      for (let i = 9; i >= 0; i--) {
+        const threshold = (i + 1) * 2;
+        const sp = player.hunger >= threshold ? SPRITES.hungerFull : player.hunger === threshold - 1 ? SPRITES.hungerHalf : SPRITES.hungerEmpty;
+        fHtml += pxSvg(sp.m, sp.p, "px-9");
+      }
+      hungerStrip.innerHTML = fHtml;
+
+      document.getElementById("armor-caption").textContent = `ARMOR ${player.armor}/20`;
+      document.getElementById("hunger-caption").textContent = `HEALTH ${player.health}/20 · HUNGER ${player.hunger}/20`;
+      document.getElementById("xp-level").textContent = String(player.level);
+      document.getElementById("xp-fill").style.width = `${player.xpPct}%`;
+    }
+
+    function renderPlayer(key) {
+      const p = PLAYERS[key];
+      activePlayerKey = key;
+      document.getElementById("inv-title").textContent = `Inventory — ${p.name}`;
+      document.getElementById("inv-coords").textContent = p.coords;
+      renderVitals(p);
+
+      const armorCol = document.getElementById("armor-slots");
+      armorCol.innerHTML = "";
+      p.armorItems.forEach((item, idx) => {
+        armorCol.appendChild(buildSlotButton(item, `armor-${idx}`));
+      });
+
+      const mainGrid = document.getElementById("main-inv-grid");
+      mainGrid.innerHTML = "";
+      for (let i = 0; i < 27; i++) {
+        mainGrid.appendChild(buildSlotButton(p.main[i] || null, `main-${i}`));
+      }
+
+      const hotbarGrid = document.getElementById("hotbar-grid");
+      hotbarGrid.innerHTML = "";
+      for (let i = 0; i < 9; i++) {
+        hotbarGrid.appendChild(buildSlotButton(p.hotbar[i] || null, `hotbar-${i}`));
+      }
+
+      selectedSlotKey = "hotbar-0";
+      selectedItem = p.hotbar[0] || null;
+      document.querySelectorAll(".mc-slot.selected").forEach(el => el.classList.remove("selected"));
+      const firstHotbar = hotbarGrid.querySelector('[data-slot-key="hotbar-0"]');
+      if (firstHotbar) firstHotbar.classList.add("selected");
+      document.getElementById("pinned-inspector").innerHTML = buildTooltipHtml(selectedItem, true);
+    }
+
+    /* Console Output Helper */
+    function appendConsole(text, cls) {
+      const log = document.getElementById("console-log");
+      const now = new Date();
+      const ts = now.toTimeString().slice(0, 8);
+      const row = document.createElement("div");
+      row.className = "log-line";
+      row.innerHTML = `<span class="log-time">[${ts}]</span> <span class="${cls}">${text}</span>`;
+      log.appendChild(row);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function runCommand(raw) {
+      const cmd = raw.trim();
+      if (!cmd) return;
+      appendConsole(`&gt; ${cmd}`, "log-cmd");
+      const lower = cmd.toLowerCase();
+      if (lower === "/tps") {
+        appendConsole("TPS from last 1m, 5m, 15m: 20.0, 20.0, 19.98 (11.4 mspt)", "log-ok");
+      } else if (lower === "/list") {
+        appendConsole("There are 14 of a max of 40 players online: k_morrison, m_chen, r_sato, ...", "log-info");
+      } else if (lower === "/time set day") {
+        document.getElementById("world-weather").textContent = "07:00 · Clear Weather";
+        appendConsole("Set the time to 1000 (Day 142)", "log-ok");
+      } else if (lower === "/weather clear") {
+        document.getElementById("world-weather").textContent = "09:24 · Clear Weather";
+        appendConsole("Set the weather to clear", "log-ok");
+      } else if (lower === "/save-all") {
+        appendConsole("Saving the game (4,812 chunks flushed to region files)", "log-ok");
+      } else if (lower.startsWith("/")) {
+        appendConsole(`Executed command: ${cmd}`, "log-info");
+      } else {
+        appendConsole(`[Server] ${cmd}`, "log-join");
+      }
+    }
+
+    /* Interactive Wiring */
+    document.querySelectorAll(".player-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".player-tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderPlayer(btn.dataset.player);
+      });
+    });
+
+    document.querySelectorAll(".ore-toggle").forEach(tog => {
+      tog.addEventListener("click", () => {
+        const isOn = tog.classList.toggle("on");
+        tog.setAttribute("aria-pressed", String(isOn));
+        appendConsole(`Gamerule ${tog.dataset.rule} is now set to: ${isOn}`, isOn ? "log-ok" : "log-warn");
+      });
+    });
+
+    document.querySelectorAll(".ore-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".ore-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const target = tab.dataset.tab;
+        const map = { world: "panel-world", mods: "panel-mods", console: "panel-console" };
+        if (map[target]) {
+          const el = document.getElementById(map[target]);
+          el.style.outline = "2px solid #6CC349";
+          setTimeout(() => { el.style.outline = ""; }, 450);
+        }
+      });
+    });
+
+    document.getElementById("btn-save").addEventListener("click", () => runCommand("/save-all"));
+    document.getElementById("btn-backup").addEventListener("click", () => appendConsole("Snapshot world-day142.tar.zst written (418 MB)", "log-ok"));
+    document.getElementById("btn-reload").addEventListener("click", () => appendConsole("Reloaded 4 mods and 3 datapacks in 184ms", "log-ok"));
+    document.getElementById("btn-restart").addEventListener("click", () => appendConsole("Restart scheduled in 30s — broadcasting warning to 14 players", "log-warn"));
+
+    document.getElementById("console-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("console-input");
+      runCommand(input.value);
+      input.value = "";
+    });
+
+    document.querySelectorAll(".stone-chip").forEach(chip => {
+      chip.addEventListener("click", () => runCommand(chip.dataset.cmd));
+    });
+
+    /* Hotbar Keyboard Selection (Keys 1-9) */
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+      if (e.key >= "1" && e.key <= "9") {
+        const idx = Number(e.key) - 1;
+        const slotEl = document.querySelector(`[data-slot-key="hotbar-${idx}"]`);
+        if (slotEl) slotEl.click();
+      }
+    });
+
+    renderPlayer("k_morrison");
+  </script>
+</body>
+</html>
