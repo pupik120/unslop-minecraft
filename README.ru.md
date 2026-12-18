@@ -97,14 +97,14 @@ python scripts/audit_mc_ui.py --json path/to/your-ui.html
 Склонируйте репозиторий в `.agents/skills/unslop-minecraft/` (для проекта) или в `~/.gemini/config/skills/unslop-minecraft/` (глобально):
 
 ```bash
-git clone https://github.com/<your-username>/unslop-minecraft.git .agents/skills/unslop-minecraft
+git clone https://github.com/pupik120/unslop-minecraft.git .agents/skills/unslop-minecraft
 ```
 
 ### Claude Code / Codex / `npx skills`
 ```bash
-npx skills add <your-username>/unslop-minecraft
+npx skills add pupik120/unslop-minecraft
 # или напрямую в папку скиллов Claude Code:
-git clone https://github.com/<your-username>/unslop-minecraft.git .claude/skills/unslop-minecraft
+git clone https://github.com/pupik120/unslop-minecraft.git .claude/skills/unslop-minecraft
 ```
 
 ### Cursor / Windsurf

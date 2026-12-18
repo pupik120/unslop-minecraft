@@ -97,16 +97,16 @@ python scripts/audit_mc_ui.py --json path/to/your-ui.tsx
 Copy this repository into your workspace's `.agents/skills/unslop-minecraft/` (project-scoped) or `~/.gemini/config/skills/unslop-minecraft/` (global):
 
 ```bash
-git clone https://github.com/<your-username>/unslop-minecraft.git .agents/skills/unslop-minecraft
+git clone https://github.com/pupik120/unslop-minecraft.git .agents/skills/unslop-minecraft
 ```
 
 ### Claude Code / Codex / `npx skills`
 ```bash
 # Via skills CLI
-npx skills add <your-username>/unslop-minecraft
+npx skills add pupik120/unslop-minecraft
 
 # Or clone directly into Claude Code skills
-git clone https://github.com/<your-username>/unslop-minecraft.git .claude/skills/unslop-minecraft
+git clone https://github.com/pupik120/unslop-minecraft.git .claude/skills/unslop-minecraft
 ```
 
 ### Cursor / Windsurf
